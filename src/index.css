@@ -8,9 +8,20 @@
 
 @layer base {
   html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
     font-family: var(--font-sans);
     color: #171B4B;
     scroll-padding-top: 5.5rem;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  img, svg, video {
+    max-width: 100%;
   }
 
   h1, h2, h3, h4, .font-display {
@@ -70,6 +81,32 @@ input[type="range"].wyl-slider::-webkit-slider-thumb {
 
 input[type="range"].wyl-slider::-webkit-slider-thumb:hover {
   transform: scale(1.1);
+}
+
+input[type="range"].wyl-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #6424D9;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(23, 27, 75, 0.22);
+  cursor: pointer;
+}
+
+/* Larger, easier-to-grab slider on touch screens */
+@media (pointer: coarse) {
+  input[type="range"].wyl-slider {
+    height: 10px;
+    touch-action: pan-y;
+  }
+  input[type="range"].wyl-slider::-webkit-slider-thumb {
+    width: 30px;
+    height: 30px;
+  }
+  input[type="range"].wyl-slider::-moz-range-thumb {
+    width: 30px;
+    height: 30px;
+  }
 }
 
 input[type="range"].wyl-slider:focus-visible::-webkit-slider-thumb {

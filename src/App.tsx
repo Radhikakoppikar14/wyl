@@ -199,27 +199,27 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-white text-[#171B4B]">
+      <div className="min-h-dvh flex flex-col overflow-x-hidden bg-white text-[#171B4B]">
         <Header onOpenDownload={() => setActiveModal('download')} />
 
         <main className="flex-1 overflow-x-clip">
           {/* 1. HERO */}
           <section
             id="home"
-            className="relative overflow-hidden bg-gradient-to-b from-[#EAF6FF]/75 via-white to-white pt-12 pb-20 sm:pt-16 sm:pb-24"
+            className="relative overflow-hidden bg-gradient-to-b from-[#EAF6FF]/75 via-white to-white pt-8 pb-14 sm:pt-16 sm:pb-24"
           >
             {/* Subtle geometric background pattern & soft gradient blobs */}
             <motion.div
               aria-hidden="true"
               animate={{ scale: [1, 1.06, 1], opacity: [0.45, 0.65, 0.45] }}
               transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-              className="pointer-events-none absolute -top-24 right-[-6%] w-[440px] h-[440px] rounded-full bg-[#F4F0FF] blur-3xl"
+              className="pointer-events-none absolute -top-24 right-[-6%] w-[260px] h-[260px] sm:w-[440px] sm:h-[440px] rounded-full bg-[#F4F0FF] blur-3xl"
             />
             <motion.div
               aria-hidden="true"
               animate={{ scale: [1, 1.08, 1], opacity: [0.4, 0.6, 0.4] }}
               transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-              className="pointer-events-none absolute bottom-0 left-[-8%] w-[380px] h-[380px] rounded-full bg-[#EAF6FF] blur-3xl"
+              className="pointer-events-none absolute bottom-0 left-[-8%] w-[240px] h-[240px] sm:w-[380px] sm:h-[380px] rounded-full bg-[#EAF6FF] blur-3xl"
             />
 
             <div className="relative max-w-6xl mx-auto px-4 sm:px-6">
@@ -244,12 +244,12 @@ export default function App() {
                     Every scroll takes a little of your time. WYL helps you understand where your time goes, what it could be worth and how you can make more room for what matters.
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-4 pt-2">
+                  <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-4 pt-2">
                     <motion.a
                       href="#calculator"
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
-                      className="inline-flex items-center gap-2 px-6 py-3.5 text-sm sm:text-base font-semibold text-white bg-[#6424D9] hover:bg-[#521CB8] rounded-xl transition-colors duration-150 shadow-sm whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6424D9] focus-visible:ring-offset-2"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base font-semibold text-white bg-[#6424D9] hover:bg-[#521CB8] rounded-xl transition-colors duration-150 shadow-sm whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6424D9] focus-visible:ring-offset-2"
                     >
                       <span>Discover WYL</span>
                       <ArrowRight className="w-4 h-4" />
@@ -258,28 +258,28 @@ export default function App() {
                       href="#screens"
                       whileHover={{ scale: 1.02 }}
                       whileTap={{ scale: 0.98 }}
-                      className="inline-flex items-center gap-2 px-6 py-3.5 text-sm sm:text-base font-semibold text-[#171B4B] bg-[#F4F0FF] hover:bg-[#E7DFFF] rounded-xl transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6424D9]"
+                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm sm:text-base font-semibold text-[#171B4B] bg-[#F4F0FF] hover:bg-[#E7DFFF] rounded-xl transition-colors duration-150 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6424D9]"
                     >
                       <span>Explore the App</span>
                     </motion.a>
                   </div>
 
                   {/* Large Numerical Typography Stats */}
-                  <div className="pt-5 grid grid-cols-3 gap-4 border-t border-[#171B4B]/10 max-w-lg">
+                  <div className="pt-5 grid grid-cols-3 gap-3 sm:gap-4 border-t border-[#171B4B]/10 max-w-lg">
                     <div>
-                      <p className="font-mono text-2xl sm:text-3xl font-extrabold text-[#171B4B]">
+                      <p className="font-mono text-xl min-[400px]:text-2xl sm:text-3xl font-extrabold text-[#171B4B]">
                         <AnimatedCounter value={160} formatter={(m) => `${Math.floor(m / 60)}h ${Math.round(m % 60)}m`} />
                       </p>
                       <p className="text-xs text-[#171B4B]/65 mt-0.5">Sample daily check</p>
                     </div>
                     <div>
-                      <p className="font-mono text-2xl sm:text-3xl font-extrabold text-[#EA580C]">
+                      <p className="font-mono text-xl min-[400px]:text-2xl sm:text-3xl font-extrabold text-[#EA580C]">
                         <AnimatedCounter value={667} formatter={(v) => `₹${Math.round(v)}`} />
                       </p>
                       <p className="text-xs text-[#171B4B]/65 mt-0.5">Estimated value</p>
                     </div>
                     <div>
-                      <p className="font-mono text-2xl sm:text-3xl font-extrabold text-[#059669]">
+                      <p className="font-mono text-xl min-[400px]:text-2xl sm:text-3xl font-extrabold text-[#059669]">
                         <AnimatedCounter value={210} formatter={(m) => `${Math.floor(m / 60)}h ${Math.round(m % 60)}m`} />
                       </p>
                       <p className="text-xs text-[#171B4B]/65 mt-0.5">Weekly recovered</p>
@@ -345,7 +345,7 @@ export default function App() {
           </section>
 
           {/* 2. THE PROBLEM */}
-          <section id="problem" className="relative py-20 sm:py-24 bg-[#EAF6FF]/65 overflow-hidden">
+          <section id="problem" className="relative py-14 sm:py-24 bg-[#EAF6FF]/65 overflow-hidden">
 
             <div className="relative max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
               <Reveal className="max-w-3xl space-y-4">
@@ -362,7 +362,7 @@ export default function App() {
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 {/* Animated 4-Stage Timeline */}
-                <Reveal className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 border border-[#171B4B]/10 shadow-sm space-y-6">
+                <Reveal className="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-8 border border-[#171B4B]/10 shadow-sm space-y-6">
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
                       <h3 className="text-xl font-bold text-[#171B4B]">
@@ -373,7 +373,7 @@ export default function App() {
                       </p>
                     </div>
                     <div
-                      className="inline-flex p-1 bg-[#F4F0FF] rounded-xl gap-1"
+                      className="inline-flex p-1 bg-[#F4F0FF] rounded-xl gap-1 w-full sm:w-auto"
                       role="group"
                       aria-label="Select illustrative daily scrolling duration"
                     >
@@ -382,7 +382,7 @@ export default function App() {
                           key={mins}
                           type="button"
                           onClick={() => setDailyMinutesExample(mins)}
-                          className={`px-3 py-1.5 rounded-lg text-xs font-mono tabular-nums font-semibold transition-all cursor-pointer ${
+                          className={`flex-1 sm:flex-none px-3 py-2.5 sm:py-1.5 rounded-lg text-xs font-mono tabular-nums font-semibold transition-all cursor-pointer ${
                             dailyMinutesExample === mins
                               ? 'bg-[#6424D9] text-white shadow-xs'
                               : 'text-[#171B4B]/75 hover:text-[#171B4B]'
@@ -423,9 +423,9 @@ export default function App() {
                       },
                     ].map((row, i) => (
                       <div key={i} className="space-y-1.5">
-                        <div className="flex items-baseline justify-between gap-4">
+                        <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-4">
                           <span className="text-sm sm:text-base font-bold text-[#171B4B]">{row.label}</span>
-                          <span className="font-mono tabular-nums text-xs font-semibold text-[#171B4B]/70">
+                          <span className="font-mono tabular-nums text-[11px] sm:text-xs font-semibold text-[#171B4B]/70">
                             {row.note}
                           </span>
                         </div>
@@ -486,7 +486,7 @@ export default function App() {
           </section>
 
           {/* 3. OPPORTUNITY COST CALCULATOR */}
-          <section id="calculator" className="relative py-20 sm:py-24 bg-[#F4F0FF]/55">
+          <section id="calculator" className="relative py-14 sm:py-24 bg-[#F4F0FF]/55">
             <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
               <Reveal className="max-w-3xl space-y-4">
                 <p className="text-sm font-semibold text-[#EA580C]">
@@ -507,7 +507,7 @@ export default function App() {
           </section>
 
           {/* 4. INTRODUCING WYL */}
-          <section id="about" className="py-20 sm:py-24 bg-white">
+          <section id="about" className="py-14 sm:py-24 bg-white">
             <div className="max-w-6xl mx-auto px-4 sm:px-6">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
                 <Reveal className="lg:col-span-5 order-2 lg:order-1">
@@ -546,7 +546,7 @@ export default function App() {
           </section>
 
           {/* 5. HOW WYL WORKS */}
-          <section id="how-it-works" className="relative py-20 sm:py-24 bg-[#EAF6FF]/50 overflow-hidden">
+          <section id="how-it-works" className="relative py-14 sm:py-24 bg-[#EAF6FF]/50 overflow-hidden">
             <div className="relative max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
               <Reveal className="max-w-2xl space-y-3">
                 <p className="text-sm font-semibold text-[#6424D9]">
@@ -644,13 +644,13 @@ export default function App() {
           </section>
 
           {/* 6. FEATURES */}
-          <section id="features" className="py-20 sm:py-28 bg-white">
+          <section id="features" className="py-14 sm:py-28 bg-white">
             <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
               <Reveal className="max-w-3xl space-y-4">
                 <p className="text-sm font-semibold text-[#6424D9] uppercase tracking-[0.18em]">
                   Documented Capabilities
                 </p>
-                <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#171B4B] tracking-tight leading-[1.05] text-balance">
+                <h2 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-[#171B4B] tracking-tight leading-[1.05] text-balance">
                   Small Changes. Better Use of Your <span className="wyl-text-gradient">Time</span>.
                 </h2>
                 <p className="text-base sm:text-lg text-[#171B4B]/70 max-w-xl">
@@ -668,7 +668,7 @@ export default function App() {
                     <motion.div
                       whileHover={{ y: -5 }}
                       transition={{ duration: 0.2, ease: EASE_SMOOTH }}
-                      className="group relative h-full flex flex-col gap-5 overflow-hidden rounded-3xl p-6 sm:p-7 border border-[#171B4B]/10 hover:border-transparent shadow-[0_1px_2px_rgba(23,27,75,0.04)] hover:shadow-[0_18px_40px_-16px_rgba(23,27,75,0.28)] transition-[border-color,box-shadow] duration-200"
+                      className="group relative h-full flex flex-col gap-5 overflow-hidden rounded-3xl p-5 sm:p-7 border border-[#171B4B]/10 hover:border-transparent shadow-[0_1px_2px_rgba(23,27,75,0.04)] hover:shadow-[0_18px_40px_-16px_rgba(23,27,75,0.28)] transition-[border-color,box-shadow] duration-200"
                       style={{
                         backgroundImage: `linear-gradient(155deg, ${FEATURE_TINTS[idx % FEATURE_TINTS.length].soft} 0%, #FFFFFF 62%)`,
                       }}
@@ -714,7 +714,7 @@ export default function App() {
           </section>
 
           {/* 7. EXPLORE THE APP */}
-          <section id="screens" className="py-20 sm:py-24 bg-[#EAF6FF]/55">
+          <section id="screens" className="py-14 sm:py-24 bg-[#EAF6FF]/55">
             <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
               <Reveal className="max-w-2xl space-y-3">
                 <p className="text-sm font-semibold text-[#6424D9]">
@@ -728,8 +728,8 @@ export default function App() {
                 </p>
               </Reveal>
 
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-                <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
+                <div className="lg:col-span-7 -mx-4 px-4 sm:mx-0 sm:px-0 flex sm:grid sm:grid-cols-2 gap-3 sm:gap-3.5 overflow-x-auto sm:overflow-visible snap-x snap-mandatory sm:snap-none pb-2 sm:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {APP_EXPLORER_VIEWS.map((view) => {
                     const isActive = activeAppScreen === view.id;
                     return (
@@ -739,7 +739,7 @@ export default function App() {
                         onClick={() => setActiveAppScreen(view.id)}
                         whileHover={{ y: -2 }}
                         whileTap={{ scale: 0.99 }}
-                        className={`text-left rounded-2xl p-4 sm:p-5 border transition-colors duration-150 cursor-pointer ${
+                        className={`text-left rounded-2xl p-4 sm:p-5 border transition-colors duration-150 cursor-pointer shrink-0 basis-[72%] min-[480px]:basis-[55%] sm:basis-auto snap-start ${
                           isActive
                             ? 'bg-white border-[#6424D9] shadow-sm'
                             : 'bg-white/75 border-[#171B4B]/10 hover:bg-white hover:border-[#6424D9]/40'
@@ -785,7 +785,7 @@ export default function App() {
           <ScrollingBillSection />
 
           {/* 9. BENEFITS */}
-          <section id="benefits" className="py-20 sm:py-24 bg-white">
+          <section id="benefits" className="py-14 sm:py-24 bg-white">
             <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
               <Reveal className="max-w-3xl space-y-4">
                 <p className="text-sm font-semibold text-[#059669]">
@@ -851,11 +851,11 @@ export default function App() {
               </div>
 
               <Reveal>
-                <div className="rounded-3xl bg-[#F4F0FF] p-8 sm:p-10 text-center space-y-3 border border-[#6424D9]/15">
+                <div className="rounded-3xl bg-[#F4F0FF] p-6 sm:p-10 text-center space-y-3 border border-[#6424D9]/15">
                   <p className="text-xs font-semibold uppercase tracking-wider text-[#6424D9]">
                     A Quiet Question Worth Asking
                   </p>
-                  <p className="text-2xl sm:text-3xl font-bold text-[#171B4B] text-balance">
+                  <p className="text-xl sm:text-3xl font-bold text-[#171B4B] text-balance">
                     “Am I spending my time the way I really want to?”
                   </p>
                 </div>
@@ -864,7 +864,7 @@ export default function App() {
           </section>
 
           {/* 10. PRIVACY */}
-          <section id="privacy" className="py-20 sm:py-24 bg-[#EAF6FF]/65">
+          <section id="privacy" className="py-14 sm:py-24 bg-[#EAF6FF]/65">
             <div className="max-w-6xl mx-auto px-4 sm:px-6">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
                 <Reveal className="lg:col-span-5">
@@ -925,12 +925,12 @@ export default function App() {
           </section>
 
           {/* 11. DOWNLOAD */}
-          <section id="download" className="py-20 sm:py-24 bg-white">
+          <section id="download" className="py-14 sm:py-24 bg-white">
             <div className="max-w-6xl mx-auto px-4 sm:px-6">
               <Reveal>
-                <div className="wyl-hero-card rounded-[2rem] overflow-hidden text-white shadow-xl">
+                <div className="wyl-hero-card rounded-3xl sm:rounded-[2rem] overflow-hidden text-white shadow-xl">
                   <div className="h-1.5 w-full wyl-gradient-strip" />
-                  <div className="p-8 sm:p-12 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                  <div className="p-6 sm:p-12 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                     <div className="lg:col-span-7 space-y-6">
                       <p className="text-xs font-semibold tracking-wider uppercase text-white/75">
                         WYL for Android · v1.0.0-beta
@@ -954,13 +954,13 @@ export default function App() {
                         </ol>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-4 pt-1">
+                      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-4 pt-1">
                         <motion.button
                           type="button"
                           onClick={() => setActiveModal('download')}
                           whileHover={{ scale: 1.02 }}
                           whileTap={{ scale: 0.98 }}
-                          className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-white text-[#171B4B] hover:bg-[#EAF6FF] font-bold text-sm sm:text-base transition-colors shadow-sm cursor-pointer whitespace-nowrap shrink-0"
+                          className="inline-flex items-center justify-center gap-2.5 px-5 sm:px-6 py-3.5 rounded-xl bg-white text-[#171B4B] hover:bg-[#EAF6FF] font-bold text-sm sm:text-base transition-colors shadow-sm cursor-pointer"
                         >
                           <Smartphone className="w-5 h-5 text-[#6424D9]" />
                           <span>Get WYL for Android (Beta)</span>
@@ -1023,7 +1023,7 @@ export default function App() {
         </main>
 
         {/* 12. FOOTER */}
-        <footer className="bg-[#171B4B] text-white py-14 border-t border-white/10">
+        <footer className="bg-[#171B4B] text-white py-12 sm:py-14 border-t border-white/10">
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/12">
               <div className="md:col-span-5 space-y-4">
@@ -1039,24 +1039,24 @@ export default function App() {
 
               <div className="md:col-span-3 space-y-3">
                 <h3 className="text-sm font-bold text-white">Navigation</h3>
-                <ul className="space-y-2 text-sm text-white/75">
+                <ul className="space-y-1 text-sm text-white/75">
                   <li>
-                    <a href="#about" className="hover:text-white transition-colors">
+                    <a href="#about" className="inline-block py-1.5 hover:text-white transition-colors">
                       Introducing WYL
                     </a>
                   </li>
                   <li>
-                    <a href="#calculator" className="hover:text-white transition-colors">
+                    <a href="#calculator" className="inline-block py-1.5 hover:text-white transition-colors">
                       Opportunity Cost Calculator
                     </a>
                   </li>
                   <li>
-                    <a href="#features" className="hover:text-white transition-colors">
+                    <a href="#features" className="inline-block py-1.5 hover:text-white transition-colors">
                       Features
                     </a>
                   </li>
                   <li>
-                    <a href="#screens" className="hover:text-white transition-colors">
+                    <a href="#screens" className="inline-block py-1.5 hover:text-white transition-colors">
                       Explore the App
                     </a>
                   </li>
@@ -1064,7 +1064,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setActiveModal('download')}
-                      className="hover:text-white transition-colors cursor-pointer"
+                      className="py-1.5 hover:text-white transition-colors cursor-pointer"
                     >
                       Download App
                     </button>
@@ -1074,12 +1074,12 @@ export default function App() {
 
               <div className="md:col-span-4 space-y-3">
                 <h3 className="text-sm font-bold text-white">Privacy & Information</h3>
-                <ul className="space-y-2 text-sm text-white/75">
+                <ul className="space-y-1 text-sm text-white/75">
                   <li>
                     <button
                       type="button"
                       onClick={() => setActiveModal('privacy')}
-                      className="hover:text-white transition-colors cursor-pointer"
+                      className="py-1.5 hover:text-white transition-colors cursor-pointer"
                     >
                       Privacy Policy
                     </button>
@@ -1088,7 +1088,7 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setActiveModal('terms')}
-                      className="hover:text-white transition-colors cursor-pointer"
+                      className="py-1.5 hover:text-white transition-colors cursor-pointer"
                     >
                       Terms and Conditions
                     </button>

@@ -48,7 +48,7 @@ export const WylMark: React.FC<{ className?: string }> = ({ className = 'w-9 h-9
 );
 
 export const WylLogo: React.FC<WylLogoProps> = ({ size = 'md', inverted = false }) => {
-  const h = size === 'sm' ? 'h-9' : size === 'lg' ? 'h-16' : 'h-11';
+  const h = size === 'sm' ? 'h-8 sm:h-9' : size === 'lg' ? 'h-14 sm:h-16' : 'h-9 sm:h-11';
   return (
     <span className={`inline-flex items-center shrink-0 ${inverted ? 'bg-white rounded-xl p-1.5' : ''}`}>
       <img src="/wyl-logo.png" alt="WYL – What You Lost" className={`${h} w-auto`} />

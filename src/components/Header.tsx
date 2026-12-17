@@ -43,7 +43,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenDownload }) => {
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#171B4B]/8">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-3 sm:gap-8">
         {/* Zone 1: Brand Title */}
         <a
           href="#home"
@@ -81,16 +81,16 @@ export const Header: React.FC<HeaderProps> = ({ onOpenDownload }) => {
         </nav>
 
         {/* Zone 3: 1 primary CTA + mobile drawer toggle */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <motion.button
             type="button"
             onClick={onOpenDownload}
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-semibold text-white bg-[#6424D9] hover:bg-[#521CB8] rounded-xl transition-colors duration-150 whitespace-nowrap shrink-0 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6424D9] focus-visible:ring-offset-2 cursor-pointer"
+            className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 text-[13px] sm:text-sm font-semibold text-white bg-[#6424D9] hover:bg-[#521CB8] rounded-xl transition-colors duration-150 whitespace-nowrap shrink-0 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6424D9] focus-visible:ring-offset-2 cursor-pointer"
           >
             <Download className="w-4 h-4 shrink-0" />
-            <span>Download App</span>
+            <span>Download<span className="hidden min-[400px]:inline"> App</span></span>
           </motion.button>
 
           <button
@@ -113,7 +113,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenDownload }) => {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="md:hidden overflow-hidden bg-white border-b border-[#171B4B]/10 shadow-lg"
+            className="md:hidden overflow-y-auto max-h-[calc(100dvh-4rem)] bg-white border-b border-[#171B4B]/10 shadow-lg"
           >
             <nav className="px-4 py-4 flex flex-col gap-1" aria-label="Mobile Navigation">
               {NAV_LINKS.map((link) => {
@@ -123,7 +123,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenDownload }) => {
                     key={link.href}
                     href={link.href}
                     onClick={() => setMobileOpen(false)}
-                    className={`px-3 py-3 text-base font-medium rounded-xl transition-colors ${
+                    className={`px-3 py-3.5 text-base font-medium rounded-xl transition-colors ${
                       isActive
                         ? 'bg-[#F4F0FF] text-[#6424D9] font-semibold'
                         : 'text-[#171B4B] hover:bg-[#F4F0FF]/60 hover:text-[#6424D9]'

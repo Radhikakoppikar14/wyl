@@ -35,7 +35,7 @@ export const ScrollingBillSection: React.FC = () => {
               className="wyl-hero-card rounded-3xl overflow-hidden text-white shadow-xl max-w-md mx-auto lg:mx-0"
             >
               <div className="h-1.5 w-full wyl-gradient-strip" />
-              <div className="p-7 sm:p-8 space-y-6">
+              <div className="p-5 sm:p-8 space-y-5 sm:space-y-6">
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-xs font-semibold tracking-[0.14em] uppercase text-white/75">
                     WYL · What You Lost
@@ -86,7 +86,7 @@ export const ScrollingBillSection: React.FC = () => {
                       3h 30m recovered
                     </p>
                   </div>
-                  <div className="text-right">
+                  <div className="sm:text-right">
                     <p className="text-xs text-white/70">Weekly summary</p>
                     <p className="font-mono tabular-nums text-sm font-semibold text-white">
                       16% less vs 3h 10m baseline
@@ -111,7 +111,7 @@ export const ScrollingBillSection: React.FC = () => {
                       initial={{ opacity: 0, y: -4 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -4 }}
-                      className="text-xs text-white/85 bg-white/8 rounded-xl px-3.5 py-2.5 flex items-center justify-between"
+                      className="text-xs text-white/85 bg-white/8 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1"
                     >
                       <span>Top apps: Instagram · YouTube · Snapchat</span>
                       <span className="font-mono text-white/65">9 selected</span>
@@ -149,7 +149,7 @@ export const ScrollingBillSection: React.FC = () => {
               “You check your bank balance. When did you last check your scrolling bill?”
             </blockquote>
 
-            <div className="bg-white rounded-2xl p-5 border border-[#171B4B]/10 space-y-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#171B4B]/10 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-sm font-bold text-[#171B4B]">
                   Customise your preview (privacy-safe by default)
@@ -181,7 +181,7 @@ export const ScrollingBillSection: React.FC = () => {
                   <label
                     key={toggle.id}
                     htmlFor={toggle.id}
-                    className="flex items-center justify-between gap-4 cursor-pointer text-sm text-[#171B4B]/80"
+                    className="flex items-center justify-between gap-4 cursor-pointer text-sm py-1 text-[#171B4B]/80"
                   >
                     <span>{toggle.label}</span>
                     <button
@@ -190,7 +190,7 @@ export const ScrollingBillSection: React.FC = () => {
                       role="switch"
                       aria-checked={toggle.value}
                       onClick={toggle.onChange}
-                      className={`w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 cursor-pointer ${
+                      className={`w-12 h-7 rounded-full p-1 transition-colors shrink-0 cursor-pointer ${
                         toggle.value ? 'bg-[#6424D9]' : 'bg-slate-300'
                       }`}
                     >
@@ -211,7 +211,7 @@ export const ScrollingBillSection: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleCopyShareLine}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-xl bg-[#EAF6FF] text-[#171B4B] hover:bg-[#D7EBFB] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl bg-[#EAF6FF] text-[#171B4B] hover:bg-[#D7EBFB] transition-colors w-full sm:w-auto cursor-pointer"
                 >
                   {copied ? (
                     <>
