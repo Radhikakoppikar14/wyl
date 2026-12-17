@@ -80,12 +80,12 @@ export const InfoModals: React.FC<InfoModalsProps> = ({ activeModal, onClose }) 
 
               <div className="border-t border-[#171B4B]/10 pt-4 space-y-2">
                 <a
-                  href="/WYL-v1.0.0-beta.apk"
+                  href="/app-release%20(1).apk"
                   download
                   className="inline-flex items-center justify-center gap-2 w-full px-5 py-3 rounded-xl bg-[#6424D9] hover:bg-[#521CB8] text-white text-sm font-semibold transition-colors"
                 >
                   <Smartphone className="w-4 h-4" />
-                  Download WYL for Android (APK, 2.6 MB)
+                  Download WYL for Android (APK, 3.1 MB)
                 </a>
                 <p className="text-xs text-[#171B4B]/60 leading-relaxed">
                   Your phone may ask you to allow installs from your browser, because this beta is not on Google Play yet.

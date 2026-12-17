@@ -105,95 +105,87 @@ const APP_EXPLORER_VIEWS: {
   },
 ];
 
-const FEATURE_ITEMS = [
+interface FeatureItem {
+  title: string;
+  tag: string;
+  desc: string;
+  icon: React.ReactNode;
+}
+
+const FEATURE_ITEMS: FeatureItem[] = [
   {
     title: 'Usage Dashboard',
     tag: 'Daily Check',
     desc: 'See how much time your chosen apps took today alongside your baseline, active goal, and top apps—all on one calm screen.',
     icon: <Layers className="w-5 h-5" />,
-    tint: 'bg-[#F4F0FF] text-[#6424D9]',
-    span: 'lg:col-span-2',
   },
   {
     title: 'App Usage Tracking',
     tag: 'Selective',
     desc: 'Choose which apps and categories count—like social, video & short video, or games—via Android Usage Access.',
     icon: <Smartphone className="w-5 h-5" />,
-    tint: 'bg-[#EAF6FF] text-[#3978E8]',
-    span: '',
   },
   {
     title: 'Opportunity Cost Estimation',
     tag: 'Transparent Formula',
     desc: 'Turns selected app hours into an estimated INR figure using your own formula—always clearly labelled as an estimate.',
     icon: <IndianRupee className="w-5 h-5" />,
-    tint: 'bg-[#FEF3C7] text-[#B45309]',
-    span: '',
   },
   {
     title: 'Personalised Time Value',
     tag: 'User-Defined',
     desc: 'Pick your own hourly value (₹100, ₹250, ₹500, ₹1,000 or custom) and productive-time factor—or disable money anytime.',
     icon: <Sliders className="w-5 h-5" />,
-    tint: 'bg-[#F4F0FF] text-[#6424D9]',
-    span: '',
   },
   {
     title: 'Weekly Reports',
     tag: 'Reflection',
     desc: '7-day and 30-day summaries on Free with category splits, formula footnotes, and optional Sunday report reminders.',
     icon: <CalendarDays className="w-5 h-5" />,
-    tint: 'bg-[#EAF6FF] text-[#3978E8]',
-    span: '',
   },
   {
     title: 'Usage Trends',
     tag: 'Baseline View',
     desc: 'Plot daily usage bars against your personal 7-day baseline to spot gradual shifts without guesswork.',
     icon: <TrendingDown className="w-5 h-5" />,
-    tint: 'bg-[#FEF3C7] text-[#EA580C]',
-    span: '',
   },
   {
     title: 'Personal Goals',
     tag: 'Daily Target',
     desc: 'Set a daily limit or daily recovery goal, and adjust or remove it smoothly whenever your routine changes.',
     icon: <Target className="w-5 h-5" />,
-    tint: 'bg-[#ECFDF5] text-[#059669]',
-    span: '',
   },
   {
     title: 'Time Recovery',
     tag: 'Positive Framing',
     desc: 'Time saved against your baseline is highlighted in mint green—never shown as negative savings.',
     icon: <Sparkles className="w-5 h-5" />,
-    tint: 'bg-[#ECFDF5] text-[#059669]',
-    span: '',
   },
   {
     title: '7-Day Reclaim Challenge',
     tag: 'No Guilt Trips',
     desc: 'Reclaim 30 minutes a day for 7 days with clear daily circles and zero streak penalties if you step away.',
     icon: <Flag className="w-5 h-5" />,
-    tint: 'bg-[#F4F0FF] text-[#6424D9]',
-    span: '',
   },
   {
     title: 'Shareable Scrolling Bill',
     tag: 'Preview First',
     desc: 'Create a weekly summary card where hourly value and app names stay off by default until you decide otherwise.',
     icon: <Share2 className="w-5 h-5" />,
-    tint: 'bg-[#EAF6FF] text-[#3978E8]',
-    span: '',
   },
   {
     title: 'Privacy Controls',
     tag: 'On-Device',
     desc: 'All totals remain encrypted on your phone with cloud sync off, no account required, and one-tap data erasure in Settings.',
     icon: <ShieldCheck className="w-5 h-5" />,
-    tint: 'bg-[#ECFDF5] text-[#059669]',
-    span: 'lg:col-span-2',
   },
+];
+
+const FEATURE_TINTS = [
+  { soft: '#F1EBFF', tile: '#E4D8FF', ink: '#6424D9' },
+  { soft: '#E8F2FF', tile: '#D2E4FF', ink: '#2F6BDB' },
+  { soft: '#FFF4D6', tile: '#FDE7A6', ink: '#B45309' },
+  { soft: '#E4F8EE', tile: '#C5EFDB', ink: '#059669' },
 ];
 
 export default function App() {
@@ -217,7 +209,6 @@ export default function App() {
             className="relative overflow-hidden bg-gradient-to-b from-[#EAF6FF]/75 via-white to-white pt-12 pb-20 sm:pt-16 sm:pb-24"
           >
             {/* Subtle geometric background pattern & soft gradient blobs */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-wyl-dots opacity-55" />
             <motion.div
               aria-hidden="true"
               animate={{ scale: [1, 1.06, 1], opacity: [0.45, 0.65, 0.45] }}
@@ -355,7 +346,6 @@ export default function App() {
 
           {/* 2. THE PROBLEM */}
           <section id="problem" className="relative py-20 sm:py-24 bg-[#EAF6FF]/65 overflow-hidden">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-wyl-grid opacity-60" />
 
             <div className="relative max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
               <Reveal className="max-w-3xl space-y-4">
@@ -557,7 +547,6 @@ export default function App() {
 
           {/* 5. HOW WYL WORKS */}
           <section id="how-it-works" className="relative py-20 sm:py-24 bg-[#EAF6FF]/50 overflow-hidden">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-wyl-dots opacity-45" />
             <div className="relative max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
               <Reveal className="max-w-2xl space-y-3">
                 <p className="text-sm font-semibold text-[#6424D9]">
@@ -655,47 +644,68 @@ export default function App() {
           </section>
 
           {/* 6. FEATURES */}
-          <section id="features" className="py-20 sm:py-24 bg-white">
+          <section id="features" className="py-20 sm:py-28 bg-white">
             <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
-              <Reveal className="max-w-2xl space-y-3">
-                <p className="text-sm font-semibold text-[#6424D9]">
+              <Reveal className="max-w-3xl space-y-4">
+                <p className="text-sm font-semibold text-[#6424D9] uppercase tracking-[0.18em]">
                   Documented Capabilities
                 </p>
-                <h2 className="text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold text-[#171B4B] tracking-tight text-balance">
+                <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#171B4B] tracking-tight leading-[1.05] text-balance">
                   Small Changes. Better Use of Your <span className="wyl-text-gradient">Time</span>.
                 </h2>
-                <p className="text-base sm:text-lg text-[#171B4B]/75">
+                <p className="text-base sm:text-lg text-[#171B4B]/70 max-w-xl">
                   Every feature confirmed in the WYL Android app, built to support calm awareness.
                 </p>
               </Reveal>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
                 {FEATURE_ITEMS.map((feat, idx) => (
-                  <Reveal key={feat.title} delay={(idx % 3) * 0.06} className={feat.span}>
+                  <Reveal
+                    key={feat.title}
+                    delay={(idx % 3) * 0.05}
+                    className={`h-full ${idx === 0 ? 'md:col-span-2' : ''}`}
+                  >
                     <motion.div
-                      whileHover={{ y: -4 }}
+                      whileHover={{ y: -5 }}
                       transition={{ duration: 0.2, ease: EASE_SMOOTH }}
-                      className="group bg-[#F9F9FC] hover:bg-white rounded-3xl p-6 border border-[#171B4B]/8 hover:border-[#6424D9]/30 hover:shadow-md transition-all duration-200 h-full flex flex-col justify-between gap-4"
+                      className="group relative h-full flex flex-col gap-5 overflow-hidden rounded-3xl p-6 sm:p-7 border border-[#171B4B]/10 hover:border-transparent shadow-[0_1px_2px_rgba(23,27,75,0.04)] hover:shadow-[0_18px_40px_-16px_rgba(23,27,75,0.28)] transition-[border-color,box-shadow] duration-200"
+                      style={{
+                        backgroundImage: `linear-gradient(155deg, ${FEATURE_TINTS[idx % FEATURE_TINTS.length].soft} 0%, #FFFFFF 62%)`,
+                      }}
                     >
-                      <div className="flex items-start justify-between gap-4">
-                        <motion.div
-                          whileHover={{ rotate: 6, scale: 1.08 }}
-                          className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${feat.tint}`}
+                      <div className="flex items-center justify-between gap-3">
+                        <div
+                          className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3"
+                          style={{
+                            background: FEATURE_TINTS[idx % FEATURE_TINTS.length].tile,
+                            color: FEATURE_TINTS[idx % FEATURE_TINTS.length].ink,
+                          }}
                         >
                           {feat.icon}
-                        </motion.div>
-                        <span className="text-xs font-medium text-[#171B4B]/50">
+                        </div>
+                        <span
+                          className="text-[11px] font-semibold uppercase tracking-[0.12em] px-3 py-1 rounded-full bg-white/80 border"
+                          style={{
+                            color: FEATURE_TINTS[idx % FEATURE_TINTS.length].ink,
+                            borderColor: FEATURE_TINTS[idx % FEATURE_TINTS.length].tile,
+                          }}
+                        >
                           {feat.tag}
                         </span>
                       </div>
-                      <div>
-                        <h3 className="text-lg font-bold text-[#171B4B] group-hover:text-[#6424D9] transition-colors">
+                      <div className="space-y-2">
+                        <h3 className="text-xl sm:text-2xl font-extrabold text-[#171B4B] tracking-tight leading-snug">
                           {feat.title}
                         </h3>
-                        <p className="text-sm text-[#171B4B]/70 mt-1.5 leading-relaxed">
+                        <p className="text-sm sm:text-[15px] text-[#171B4B]/70 leading-relaxed">
                           {feat.desc}
                         </p>
                       </div>
+                      <span
+                        aria-hidden
+                        className="absolute left-0 bottom-0 h-1 w-0 group-hover:w-full transition-all duration-300"
+                        style={{ background: FEATURE_TINTS[idx % FEATURE_TINTS.length].ink }}
+                      />
                     </motion.div>
                   </Reveal>
                 ))}
