@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #171B4B;
+    scroll-padding-top: 5.5rem;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.wyl-gradient-strip {
+  background: linear-gradient(90deg, #00A3FF 0%, #6424D9 40%, #E11D89 72%, #FF7A00 100%);
+}
+
+.wyl-text-gradient {
+  background: linear-gradient(120deg, #6424D9 0%, #3978E8 52%, #E11D89 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.wyl-hero-card {
+  background: linear-gradient(145deg, #171B4B 0%, #2B1A6B 55%, #4A1C9E 100%);
+}
+
+.bg-wyl-dots {
+  background-image: radial-gradient(rgba(23, 27, 75, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.bg-wyl-grid {
+  background-image:
+    linear-gradient(to right, rgba(100, 36, 217, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(100, 36, 217, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Custom accessible range input styling */
+input[type="range"].wyl-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 9999px;
+  background: #E2E0F0;
+  outline: none;
+}
+
+input[type="range"].wyl-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #6424D9;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 8px rgba(23, 27, 75, 0.22);
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].wyl-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+input[type="range"].wyl-slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px rgba(100, 36, 217, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

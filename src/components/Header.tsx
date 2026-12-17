@@ -1,0 +1,142 @@
+import React, { useEffect, useState } from 'react';
+import { Menu, X, Download } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { WylLogo } from './WylLogo';
+
+interface HeaderProps {
+  onOpenDownload: () => void;
+}
+
+const NAV_LINKS = [
+  { label: 'Home', href: '#home', id: 'home' },
+  { label: 'Calculator', href: '#calculator', id: 'calculator' },
+  { label: 'Features', href: '#features', id: 'features' },
+  { label: 'Explore App', href: '#screens', id: 'screens' },
+  { label: 'Privacy', href: '#privacy', id: 'privacy' },
+];
+
+export const Header: React.FC<HeaderProps> = ({ onOpenDownload }) => {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeId, setActiveId] = useState<string>('home');
+
+  useEffect(() => {
+    const sections = NAV_LINKS.map((l) => document.getElementById(l.id)).filter(
+      (el): el is HTMLElement => el !== null
+    );
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length > 0) {
+          setActiveId(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] }
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#171B4B]/8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-8">
+        {/* Zone 1: Brand Title */}
+        <a
+          href="#home"
+          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6424D9] rounded-lg"
+          aria-label="WYL – What You Lost Home"
+        >
+          <WylLogo size="md" />
+        </a>
+
+        {/* Zone 2: 5 single-line nav links with animated active underline */}
+        <nav className="hidden md:flex items-center gap-7" aria-label="Primary Navigation">
+          {NAV_LINKS.map((link) => {
+            const isActive = activeId === link.id;
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                className={`relative text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6424D9] rounded-sm ${
+                  isActive
+                    ? 'text-[#6424D9] font-semibold'
+                    : 'text-[#171B4B]/75 hover:text-[#6424D9]'
+                }`}
+              >
+                {link.label}
+                {isActive && (
+                  <motion.span
+                    layoutId="wyl-nav-underline"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute left-0 right-0 -bottom-0.5 h-0.5 rounded-full bg-[#6424D9]"
+                  />
+                )}
+              </a>
+            );
+          })}
+        </nav>
+
+        {/* Zone 3: 1 primary CTA + mobile drawer toggle */}
+        <div className="flex items-center gap-3 shrink-0">
+          <motion.button
+            type="button"
+            onClick={onOpenDownload}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+            className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-semibold text-white bg-[#6424D9] hover:bg-[#521CB8] rounded-xl transition-colors duration-150 whitespace-nowrap shrink-0 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6424D9] focus-visible:ring-offset-2 cursor-pointer"
+          >
+            <Download className="w-4 h-4 shrink-0" />
+            <span>Download App</span>
+          </motion.button>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl text-[#171B4B] hover:bg-[#F4F0FF] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6424D9] cursor-pointer"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileOpen}
+          >
+            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Animated Mobile Dropdown Navigation */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className="md:hidden overflow-hidden bg-white border-b border-[#171B4B]/10 shadow-lg"
+          >
+            <nav className="px-4 py-4 flex flex-col gap-1" aria-label="Mobile Navigation">
+              {NAV_LINKS.map((link) => {
+                const isActive = activeId === link.id;
+                return (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`px-3 py-3 text-base font-medium rounded-xl transition-colors ${
+                      isActive
+                        ? 'bg-[#F4F0FF] text-[#6424D9] font-semibold'
+                        : 'text-[#171B4B] hover:bg-[#F4F0FF]/60 hover:text-[#6424D9]'
+                    }`}
+                  >
+                    {link.label}
+                  </a>
+                );
+              })}
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+};

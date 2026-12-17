@@ -1,0 +1,6 @@
+{
+  "name": "WYL – What You Lost",
+  "description": "Every Scroll Has a Cost. What Could You Gain Instead? WYL helps you understand your phone scrolling habits, see their estimated opportunity cost, and reclaim time for what matters.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
