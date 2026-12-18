@@ -42,8 +42,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenDownload }) => {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#171B4B]/8">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-[72px] flex items-center justify-between gap-3 sm:gap-8">
+    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-3 sm:gap-8">
         {/* Zone 1: Brand Title */}
         <a
           href="#home"
@@ -54,7 +54,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenDownload }) => {
         </a>
 
         {/* Zone 2: 5 single-line nav links with animated active underline */}
-        <nav className="hidden md:flex items-center gap-7" aria-label="Primary Navigation">
+        <nav className="hidden md:flex items-center gap-9" aria-label="Primary Navigation">
           {NAV_LINKS.map((link) => {
             const isActive = activeId === link.id;
             return (
@@ -71,7 +71,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenDownload }) => {
                 {isActive && (
                   <motion.span
                     layoutId="wyl-nav-underline"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    transition={{ type: 'spring', bounce: 0, duration: 0.35 }}
                     className="absolute left-0 right-0 -bottom-0.5 h-0.5 rounded-full bg-[#6424D9]"
                   />
                 )}
@@ -82,21 +82,19 @@ export const Header: React.FC<HeaderProps> = ({ onOpenDownload }) => {
 
         {/* Zone 3: 1 primary CTA + mobile drawer toggle */}
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-          <motion.button
+          <button
             type="button"
             onClick={onOpenDownload}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 text-[13px] sm:text-sm font-semibold text-white bg-[#6424D9] hover:bg-[#521CB8] rounded-xl transition-colors duration-150 whitespace-nowrap shrink-0 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6424D9] focus-visible:ring-offset-2 cursor-pointer"
+            className="wyl-press inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 text-[13px] sm:text-sm font-semibold text-white bg-[#6424D9] hover:bg-[#521CB8] rounded-full whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6424D9] focus-visible:ring-offset-2 cursor-pointer"
           >
             <Download className="w-4 h-4 shrink-0" />
             <span>Download<span className="hidden min-[400px]:inline"> App</span></span>
-          </motion.button>
+          </button>
 
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl text-[#171B4B] hover:bg-[#F4F0FF] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6424D9] cursor-pointer"
+            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl text-[#171B4B] hover:bg-[#F4F0FF] wyl-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6424D9] cursor-pointer"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
           >
@@ -113,7 +111,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenDownload }) => {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="md:hidden overflow-y-auto max-h-[calc(100dvh-4rem)] bg-white border-b border-[#171B4B]/10 shadow-lg"
+            className="md:hidden overflow-y-auto max-h-[calc(100dvh-4rem)] bg-white"
           >
             <nav className="px-4 py-4 flex flex-col gap-1" aria-label="Mobile Navigation">
               {NAV_LINKS.map((link) => {

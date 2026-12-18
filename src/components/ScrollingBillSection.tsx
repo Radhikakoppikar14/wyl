@@ -1,13 +1,24 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Check, Copy, Share2, ShieldCheck } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { AnimatedCounter, Reveal } from './MotionPrimitives';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { AnimatedCounter, EASE_SMOOTH, Reveal } from './MotionPrimitives';
 
 export const ScrollingBillSection: React.FC = () => {
   const [showCost, setShowCost] = useState(true);
   const [showAssumptions, setShowAssumptions] = useState(false);
   const [showTopApps, setShowTopApps] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  // Natural scroll effect: the bill drifts a few pixels slower than the page
+  // as it crosses the viewport, like paper moving with the scroll. Disabled
+  // for prefers-reduced-motion.
+  const billRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: billRef,
+    offset: ['start end', 'end start'],
+  });
+  const billY = useTransform(scrollYProgress, [0, 1], [-24, 24]);
 
   const shareText =
     'You check your bank balance. When did you last check your scrolling bill? I reclaimed 3h 30m this week with WYL.';
@@ -24,18 +35,17 @@ export const ScrollingBillSection: React.FC = () => {
   };
 
   return (
-    <section id="scrolling-bill" className="py-20 sm:py-24 bg-[#F4F0FF]/60">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+    <section id="scrolling-bill" className="py-24 sm:py-32 lg:py-40 bg-white">
+      <div className="max-w-6xl mx-auto px-6 sm:px-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24 items-center">
           {/* Left: Animated Sample Scrolling Bill */}
           <Reveal className="lg:col-span-6">
             <motion.div
-              whileHover={{ y: -4 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="wyl-hero-card rounded-3xl overflow-hidden text-white shadow-xl max-w-md mx-auto lg:mx-0"
+              ref={billRef}
+              style={reduceMotion ? undefined : { y: billY }}
+              className="wyl-hero-card rounded-[2rem] overflow-hidden text-white max-w-md mx-auto lg:mx-0 will-change-transform"
             >
-              <div className="h-1.5 w-full wyl-gradient-strip" />
-              <div className="p-5 sm:p-8 space-y-5 sm:space-y-6">
+              <div className="p-6 sm:p-10 space-y-6 sm:space-y-7">
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-xs font-semibold tracking-[0.14em] uppercase text-white/75">
                     WYL · What You Lost
@@ -62,10 +72,10 @@ export const ScrollingBillSection: React.FC = () => {
                   <AnimatePresence>
                     {showCost && (
                       <motion.div
-                        initial={{ opacity: 0, scale: 0.96 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.96 }}
-                        transition={{ duration: 0.2 }}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 6 }}
+                        transition={{ duration: 0.25, ease: EASE_SMOOTH }}
                       >
                         <p className="text-xs text-white/70">Estimated opportunity cost*</p>
                         <p className="font-mono text-3xl sm:text-4xl font-extrabold text-[#FBBF24] mt-1">
@@ -100,6 +110,7 @@ export const ScrollingBillSection: React.FC = () => {
                       initial={{ opacity: 0, y: -4 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.25, ease: EASE_SMOOTH }}
                       className="text-xs font-mono text-white/80 bg-white/8 rounded-xl px-3.5 py-2.5"
                     >
                       Assumptions: ₹500/hour × 50% productive-time factor
@@ -111,6 +122,7 @@ export const ScrollingBillSection: React.FC = () => {
                       initial={{ opacity: 0, y: -4 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.25, ease: EASE_SMOOTH }}
                       className="text-xs text-white/85 bg-white/8 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1"
                     >
                       <span>Top apps: Instagram · YouTube · Snapchat</span>
@@ -132,32 +144,32 @@ export const ScrollingBillSection: React.FC = () => {
           </Reveal>
 
           {/* Right: Story & Interactive Privacy Toggles */}
-          <Reveal delay={0.1} className="lg:col-span-6 space-y-6">
+          <Reveal delay={0.1} className="lg:col-span-6 space-y-8">
             <div>
-              <p className="text-sm font-semibold text-[#6424D9] mb-2">
+              <p className="text-sm font-semibold text-[#6424D9] mb-4">
                 Scrolling Bill
               </p>
-              <h2 className="text-3xl sm:text-4xl font-bold text-[#171B4B] tracking-tight text-balance">
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#171B4B] tracking-tight leading-[1.12] text-balance">
                 Know Where Your Week Went.
               </h2>
-              <p className="text-base sm:text-lg text-[#171B4B]/75 mt-4 leading-relaxed">
-                Every Sunday, WYL turns your last 7 days into a clear, privacy-safe summary card. You preview the exact image before anything leaves your phone—and control what shows on it.
+              <p className="text-base sm:text-lg text-[#171B4B]/65 mt-5 leading-relaxed text-pretty">
+                A privacy-safe weekly summary. Preview it before anything leaves your phone.
               </p>
             </div>
 
-            <blockquote className="rounded-2xl bg-white p-5 border border-[#171B4B]/10 text-[#171B4B] italic">
+            <blockquote className="pl-5 border-l-2 border-[#6424D9] text-lg text-[#171B4B]/80 italic">
               “You check your bank balance. When did you last check your scrolling bill?”
             </blockquote>
 
-            <div className="bg-white rounded-2xl p-4 sm:p-5 border border-[#171B4B]/10 space-y-4">
+            <div className="space-y-6">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-sm font-bold text-[#171B4B]">
-                  Customise your preview (privacy-safe by default)
+                  Customise your preview
                 </h3>
                 <ShieldCheck className="w-4 h-4 text-[#059669] shrink-0" />
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-5">
                 {[
                   {
                     id: 'bill-cost',
@@ -167,13 +179,13 @@ export const ScrollingBillSection: React.FC = () => {
                   },
                   {
                     id: 'bill-assumptions',
-                    label: 'Show my hourly value and factor (off by default)',
+                    label: 'Show my hourly value and factor',
                     value: showAssumptions,
                     onChange: () => setShowAssumptions((v) => !v),
                   },
                   {
                     id: 'bill-apps',
-                    label: 'Show top 3 app names (off by default)',
+                    label: 'Show top 3 app names',
                     value: showTopApps,
                     onChange: () => setShowTopApps((v) => !v),
                   },
@@ -190,12 +202,12 @@ export const ScrollingBillSection: React.FC = () => {
                       role="switch"
                       aria-checked={toggle.value}
                       onClick={toggle.onChange}
-                      className={`w-12 h-7 rounded-full p-1 transition-colors shrink-0 cursor-pointer ${
+                      className={`w-12 h-7 rounded-full p-1 transition-colors duration-200 ease-out shrink-0 cursor-pointer ${
                         toggle.value ? 'bg-[#6424D9]' : 'bg-slate-300'
                       }`}
                     >
                       <span
-                        className={`block w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${
+                        className={`block w-5 h-5 rounded-full bg-white transition-transform duration-200 ease-out ${
                           toggle.value ? 'translate-x-5' : 'translate-x-0'
                         }`}
                       />
@@ -204,14 +216,14 @@ export const ScrollingBillSection: React.FC = () => {
                 ))}
               </div>
 
-              <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[#171B4B]/8">
+              <div className="pt-3 flex flex-wrap items-center justify-between gap-4">
                 <span className="text-xs text-[#171B4B]/65">
                   Comparing with friends uses time recovered—never income.
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyShareLine}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-xl bg-[#EAF6FF] text-[#171B4B] hover:bg-[#D7EBFB] transition-colors w-full sm:w-auto cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 text-xs font-semibold rounded-full bg-[#F4F0FF] text-[#171B4B] hover:bg-[#E7DFFF] wyl-press w-full sm:w-auto cursor-pointer"
                 >
                   {copied ? (
                     <>

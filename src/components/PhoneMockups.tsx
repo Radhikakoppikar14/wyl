@@ -31,6 +31,8 @@ interface PhoneFrameProps {
   onSelectTab?: (tab: 'today' | 'reports' | 'goals' | 'share' | 'settings') => void;
   showBottomNav?: boolean;
   compact?: boolean;
+  /** Lock the screen to one height so the phone never resizes between screens. */
+  fixedHeight?: boolean;
 }
 
 export const PhoneFrame: React.FC<PhoneFrameProps> = ({
@@ -40,6 +42,7 @@ export const PhoneFrame: React.FC<PhoneFrameProps> = ({
   onSelectTab,
   showBottomNav = true,
   compact = false,
+  fixedHeight = false,
 }) => {
   const navItems: {
     id: 'today' | 'reports' | 'goals' | 'share' | 'settings';
@@ -59,7 +62,11 @@ export const PhoneFrame: React.FC<PhoneFrameProps> = ({
         compact ? 'w-full max-w-[300px]' : 'w-full max-w-[332px]'
       }`}
     >
-      <div className="bg-[#F4F0FF] rounded-[1.9rem] overflow-hidden flex flex-col min-h-[540px] border border-white/80">
+      <div
+        className={`bg-[#F4F0FF] rounded-[1.9rem] overflow-hidden flex flex-col border border-white/80 ${
+          fixedHeight ? 'h-[680px]' : 'min-h-[540px]'
+        }`}
+      >
         {/* Android Status Bar */}
         <div className="px-5 pt-3 pb-1.5 flex items-center justify-between text-[11px] font-semibold text-[#171B4B]/80">
           <span className="font-mono tabular-nums">{time}</span>
@@ -71,7 +78,9 @@ export const PhoneFrame: React.FC<PhoneFrameProps> = ({
         </div>
 
         {/* Screen Body */}
-        <div className="flex-1 px-4 pb-3 overflow-y-auto">{children}</div>
+        <div className="flex-1 min-h-0 px-4 pb-3 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {children}
+        </div>
 
         {/* Material 3 Bottom Navigation */}
         {showBottomNav && (
@@ -230,6 +239,7 @@ export const InteractiveAppShowcase: React.FC<{
       activeTab={mapTabToBottomNav()}
       onSelectTab={handleBottomTabClick}
       showBottomNav={showBottom}
+      fixedHeight
     >
       <AnimatePresence mode="wait">
         <motion.div

@@ -1,6 +1,14 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { motion, useInView } from 'framer-motion';
+import React, { useEffect, useRef } from 'react';
+import {
+  animate,
+  motion,
+  useInView,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+} from 'framer-motion';
 
+/** Expo-out easing: quick start, soft landing, no overshoot or bounce. */
 export const EASE_SMOOTH: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 interface RevealProps {
@@ -10,17 +18,23 @@ interface RevealProps {
   yOffset?: number;
 }
 
+/**
+ * Gentle fade-in + slide-up when a block enters the viewport (plays once).
+ * Wrap a whole group (a grid, a header) in ONE Reveal rather than every child,
+ * so the page never feels busy. Under prefers-reduced-motion the slide is
+ * removed by MotionConfig and only a quick fade remains.
+ */
 export const Reveal: React.FC<RevealProps> = ({
   children,
   className = '',
   delay = 0,
-  yOffset = 22,
+  yOffset = 20,
 }) => (
   <motion.div
     initial={{ opacity: 0, y: yOffset }}
     whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, amount: 0.15 }}
-    transition={{ duration: 0.55, delay, ease: EASE_SMOOTH }}
+    viewport={{ once: true, amount: 0.12 }}
+    transition={{ duration: 0.6, delay, ease: EASE_SMOOTH }}
     className={className}
   >
     {children}
@@ -39,8 +53,12 @@ interface AnimatedCounterProps {
 }
 
 /**
- * Smoothly animates numeric values both when scrolled into view
- * and whenever the target value updates dynamically.
+ * Smooth number transition. Counts up once when scrolled into view, then
+ * glides to every new value (e.g. when a calculator slider moves).
+ *
+ * The number is driven by a MotionValue that writes straight to the DOM, so
+ * React does not re-render on every frame (smoother on mobile). With
+ * prefers-reduced-motion the value simply updates instantly.
  */
 export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
   value,
@@ -54,62 +72,68 @@ export const AnimatedCounter: React.FC<AnimatedCounterProps> = ({
 }) => {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.25 });
-  const [displayValue, setDisplayValue] = useState<number>(value);
-  const currentRef = useRef<number>(0);
+  const reduce = useReducedMotion();
+
+  const motionValue = useMotionValue(reduce ? value : 0);
+
+  // Keep the latest formatting rules in a ref so inline `formatter` arrows
+  // from callers never restart the animation.
+  const formatRef = useRef<(v: number) => string>(() => '');
+  formatRef.current = (v: number) =>
+    formatter
+      ? formatter(v)
+      : `${prefix}${v.toLocaleString(locale, {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals,
+        })}${suffix}`;
+
+  const text = useTransform(motionValue, (v) => formatRef.current(v));
 
   useEffect(() => {
+    if (reduce) {
+      motionValue.set(value);
+      return;
+    }
     if (!inView) return;
-
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (prefersReduced) {
-      currentRef.current = value;
-      setDisplayValue(value);
-      return;
-    }
-
-    const startValue = currentRef.current;
-    const endValue = value;
-    if (startValue === endValue) {
-      setDisplayValue(endValue);
-      return;
-    }
-
-    let frameId = 0;
-    const startTime = performance.now();
-
-    const tick = (now: number) => {
-      const elapsed = now - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      const next = startValue + (endValue - startValue) * eased;
-      currentRef.current = next;
-      setDisplayValue(next);
-
-      if (progress < 1) {
-        frameId = requestAnimationFrame(tick);
-      } else {
-        currentRef.current = endValue;
-        setDisplayValue(endValue);
-      }
-    };
-
-    frameId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frameId);
-  }, [value, inView, duration]);
-
-  const formatted = formatter
-    ? formatter(displayValue)
-    : `${prefix}${displayValue.toLocaleString(locale, {
-        minimumFractionDigits: decimals,
-        maximumFractionDigits: decimals,
-      })}${suffix}`;
+    const controls = animate(motionValue, value, {
+      duration: duration / 1000,
+      ease: EASE_SMOOTH,
+    });
+    return () => controls.stop();
+  }, [value, inView, reduce, duration, motionValue]);
 
   return (
-    <span ref={ref} className={`tabular-nums ${className}`}>
-      {formatted}
-    </span>
+    <motion.span ref={ref} className={`tabular-nums ${className}`}>
+      {text}
+    </motion.span>
+  );
+};
+
+interface ProgressBarProps {
+  /** 0 – 100 */
+  pct: number;
+  /** Tailwind background class for the fill, e.g. "bg-[#6424D9]". */
+  fillClassName: string;
+  delay?: number;
+}
+
+/**
+ * Horizontal bar that fills once when it scrolls into view, then eases to any
+ * new percentage. (Replaces the old whileInView + animate combination, which
+ * filled the bar on page load instead of on scroll.)
+ */
+export const ProgressBar: React.FC<ProgressBarProps> = ({ pct, fillClassName, delay = 0 }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.6 });
+
+  return (
+    <div ref={ref} className="h-2.5 rounded-full bg-[#F1F2F8] overflow-hidden">
+      <motion.div
+        className={`h-full rounded-full ${fillClassName}`}
+        initial={false}
+        animate={{ width: inView ? `${pct}%` : '0%' }}
+        transition={{ duration: 0.6, delay, ease: EASE_SMOOTH }}
+      />
+    </div>
   );
 };

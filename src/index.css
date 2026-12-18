@@ -7,6 +7,12 @@
 }
 
 @layer base {
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
@@ -113,12 +119,27 @@ input[type="range"].wyl-slider:focus-visible::-webkit-slider-thumb {
   box-shadow: 0 0 0 4px rgba(100, 36, 217, 0.28);
 }
 
+/* Subtle press feedback shared by buttons: a 1-2% squeeze, eased. */
+.wyl-press {
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.wyl-press:active {
+  transform: scale(0.98);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;
   }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .wyl-press:active {
+    transform: none;
   }
 }
