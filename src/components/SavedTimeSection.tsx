@@ -1,7 +1,7 @@
 import React from 'react';
 
 const SCENES = [
-  { photo: '/assets/rest.jpg', title: 'Rest by the sea', text: 'A slow evening outside, with the phone indoors.', alt: 'A man with a cup on a cottage deck above the sea' },
+  { photo: '/assets/yoga.jpg', title: 'Time for your health', text: 'Give time to that long-pending health goal.', alt: 'A yoga class meditating on mats in a sunlit studio' },
   { photo: '/assets/work.jpg', title: 'Earn more', text: 'Take on a side project or a few extra hours of work.', alt: 'Two people working on laptops at a street cafe' },
   { photo: '/assets/travel.jpg', title: 'Go somewhere new', text: 'Plan the trip, book it, pack for it.', alt: 'A woman walking along a seaside promenade' },
 ];
