@@ -143,3 +143,19 @@ input[type="range"].wyl-slider:focus-visible::-webkit-slider-thumb {
     transform: none;
   }
 }
+
+/* Download phone drifts gently */
+.wyl-float {
+  animation: wyl-float 5s ease-in-out infinite;
+}
+@keyframes wyl-float {
+  50% { transform: translateY(-10px); }
+}
+
+/* Photos lift on hover */
+.wyl-zoom {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.wyl-zoom:hover {
+  transform: scale(1.04);
+}

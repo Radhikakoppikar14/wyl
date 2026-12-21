@@ -18,7 +18,7 @@ export const ScrollingBillSection: React.FC = () => {
     target: billRef,
     offset: ['start end', 'end start'],
   });
-  const billY = useTransform(scrollYProgress, [0, 1], [-24, 24]);
+  const billY = useTransform(scrollYProgress, [0, 1], [-10, 10]);
 
   const shareText =
     'You check your bank balance. When did you last check your scrolling bill? I reclaimed 3h 30m this week with WYL.';
@@ -35,9 +35,9 @@ export const ScrollingBillSection: React.FC = () => {
   };
 
   return (
-    <section id="scrolling-bill" className="py-24 sm:py-32 lg:py-40 bg-white">
-      <div className="max-w-6xl mx-auto px-6 sm:px-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24 items-center">
+    <section id="scrolling-bill" className="py-8 sm:py-10 bg-white">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left: Animated Sample Scrolling Bill */}
           <Reveal className="lg:col-span-6">
             <motion.div
@@ -45,7 +45,7 @@ export const ScrollingBillSection: React.FC = () => {
               style={reduceMotion ? undefined : { y: billY }}
               className="wyl-hero-card rounded-[2rem] overflow-hidden text-white max-w-md mx-auto lg:mx-0 will-change-transform"
             >
-              <div className="p-6 sm:p-10 space-y-6 sm:space-y-7">
+              <div className="p-5 sm:p-7 space-y-4">
                 <div className="flex items-center justify-between gap-4">
                   <span className="text-xs font-semibold tracking-[0.14em] uppercase text-white/75">
                     WYL · What You Lost
@@ -144,15 +144,12 @@ export const ScrollingBillSection: React.FC = () => {
           </Reveal>
 
           {/* Right: Story & Interactive Privacy Toggles */}
-          <Reveal delay={0.1} className="lg:col-span-6 space-y-8">
+          <Reveal delay={0.1} className="lg:col-span-6 space-y-4">
             <div>
-              <p className="text-sm font-semibold text-[#6424D9] mb-4">
-                Scrolling Bill
-              </p>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#171B4B] tracking-tight leading-[1.12] text-balance">
-                Know Where Your Week Went.
+                Your Scrolling Bill
               </h2>
-              <p className="text-base sm:text-lg text-[#171B4B]/65 mt-5 leading-relaxed text-pretty">
+              <p className="text-base sm:text-lg text-[#171B4B]/65 mt-2 leading-relaxed text-pretty">
                 A privacy-safe weekly summary. Preview it before anything leaves your phone.
               </p>
             </div>
@@ -161,7 +158,7 @@ export const ScrollingBillSection: React.FC = () => {
               “You check your bank balance. When did you last check your scrolling bill?”
             </blockquote>
 
-            <div className="space-y-6">
+            <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-sm font-bold text-[#171B4B]">
                   Customise your preview
@@ -169,7 +166,7 @@ export const ScrollingBillSection: React.FC = () => {
                 <ShieldCheck className="w-4 h-4 text-[#059669] shrink-0" />
               </div>
 
-              <div className="space-y-5">
+              <div className="space-y-1">
                 {[
                   {
                     id: 'bill-cost',

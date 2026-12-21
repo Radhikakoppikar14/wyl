@@ -10,6 +10,7 @@ interface HeaderProps {
 const NAV_LINKS = [
   { label: 'Home', href: '#home', id: 'home' },
   { label: 'Calculator', href: '#calculator', id: 'calculator' },
+  { label: 'Saved time', href: '#saved-time', id: 'saved-time' },
   { label: 'Features', href: '#features', id: 'features' },
   { label: 'Explore App', href: '#screens', id: 'screens' },
   { label: 'Privacy', href: '#privacy', id: 'privacy' },
@@ -43,7 +44,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenDownload }) => {
 
   return (
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md">
-      <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between gap-3 sm:gap-8">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-3 sm:gap-8">
         {/* Zone 1: Brand Title */}
         <a
           href="#home"
@@ -54,7 +55,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenDownload }) => {
         </a>
 
         {/* Zone 2: 5 single-line nav links with animated active underline */}
-        <nav className="hidden md:flex items-center gap-9" aria-label="Primary Navigation">
+        <nav className="hidden lg:flex items-center gap-7" aria-label="Primary Navigation">
           {NAV_LINKS.map((link) => {
             const isActive = activeId === link.id;
             return (
@@ -94,7 +95,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenDownload }) => {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl text-[#171B4B] hover:bg-[#F4F0FF] wyl-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6424D9] cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-xl text-[#171B4B] hover:bg-[#F4F0FF] wyl-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6424D9] cursor-pointer"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
           >
@@ -111,7 +112,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenDownload }) => {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="md:hidden overflow-y-auto max-h-[calc(100dvh-4rem)] bg-white"
+            className="lg:hidden overflow-y-auto max-h-[calc(100dvh-4rem)] bg-white"
           >
             <nav className="px-4 py-4 flex flex-col gap-1" aria-label="Mobile Navigation">
               {NAV_LINKS.map((link) => {

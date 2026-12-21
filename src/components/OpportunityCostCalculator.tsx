@@ -47,10 +47,10 @@ export const OpportunityCostCalculator: React.FC = () => {
   };
 
   return (
-    <div className="bg-white rounded-[2rem] overflow-hidden">
+    <div className="bg-white">
       <div className="grid grid-cols-1 lg:grid-cols-12">
         {/* Left: Interactive Inputs */}
-        <div className="lg:col-span-7 p-6 sm:p-10 lg:p-12 space-y-9 sm:space-y-10">
+        <div className="lg:col-span-7 py-2 lg:pr-8 flex flex-col justify-between gap-5">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h3 className="text-xl sm:text-2xl font-bold text-[#171B4B]">
@@ -230,8 +230,8 @@ export const OpportunityCostCalculator: React.FC = () => {
         </div>
 
         {/* Right: Animated Live Results Panel with Circular Ring */}
-        <div className="lg:col-span-5 wyl-hero-card text-white p-6 sm:p-10 lg:p-12 flex flex-col justify-between gap-10">
-          <div className="space-y-8">
+        <div className="lg:col-span-5 wyl-hero-card text-white rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-3">
+          <div className="space-y-4">
             <div>
               <p className="text-xs font-semibold tracking-wider uppercase text-white/70">
                 Your estimated summary
@@ -241,7 +241,7 @@ export const OpportunityCostCalculator: React.FC = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 gap-9">
+            <div className="grid grid-cols-1 gap-3">
               {showMoneyEstimate && (
                 <>
                   <div className="py-1">
@@ -283,7 +283,7 @@ export const OpportunityCostCalculator: React.FC = () => {
               )}
 
               {/* Redirectable time */}
-              <div className="pt-9 border-t border-white/15">
+              <div className="pt-3 border-t border-white/15">
                 <div className="flex items-center gap-2 text-xs font-semibold text-[#6EE7B7]">
                   <Sparkles className="w-4 h-4 shrink-0" />
                   <span>Time you could redirect</span>
@@ -299,7 +299,7 @@ export const OpportunityCostCalculator: React.FC = () => {
             </div>
           </div>
 
-          <p className="text-xs leading-relaxed text-white/70 pt-2">
+          <p className="text-xs leading-relaxed text-white/70">
             Illustrative estimate only: calculated from your chosen assumptions. This is not actual money lost, money deducted, or guaranteed income.
           </p>
         </div>
