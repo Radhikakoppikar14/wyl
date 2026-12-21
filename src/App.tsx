@@ -236,12 +236,12 @@ export default function App() {
             className="relative overflow-hidden bg-white py-8 sm:py-12"
           >
             <div className={`relative ${CONTAINER}`}>
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, ease: EASE_SMOOTH }}
-                  className="lg:col-span-7 space-y-5 text-center lg:text-left"
+                  className="lg:col-span-7 lg:pt-10 space-y-5 text-center lg:text-left"
                 >
 
                   <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#171B4B] tracking-[-0.03em] leading-[1.1] text-balance">
@@ -267,6 +267,47 @@ export default function App() {
                     >
                       <span>Explore the App</span>
                     </a>
+                  </div>
+
+                  {/* Fills the space beside the tall phone on desktop */}
+                  <div className="hidden lg:block pt-6 space-y-5">
+                    {[
+                      {
+                        title: 'Where today’s 2h 40m went',
+                        rows: [
+                          { name: 'Instagram', time: '1h 5m', mins: 65, color: 'bg-[#E11D89]' },
+                          { name: 'YouTube', time: '48m', mins: 48, color: 'bg-[#6424D9]' },
+                          { name: 'Snapchat', time: '27m', mins: 27, color: 'bg-[#3978E8]' },
+                          { name: 'Other apps', time: '20m', mins: 20, color: 'bg-[#C9C6DC]' },
+                        ],
+                      },
+                      {
+                        title: 'What the same time could do for work',
+                        rows: [
+                          { name: 'Side project', time: '1h 30m', mins: 90, color: 'bg-[#059669]' },
+                          { name: 'Online course', time: '45m', mins: 45, color: 'bg-[#EA580C]' },
+                          { name: 'Plan tomorrow', time: '25m', mins: 25, color: 'bg-[#171B4B]' },
+                        ],
+                      },
+                    ].map((group) => (
+                      <div key={group.title} className="space-y-2">
+                        <p className="text-base font-bold">{group.title}</p>
+                        <div className="flex h-4 gap-1 overflow-hidden rounded-full" aria-hidden="true">
+                          {group.rows.map((r) => (
+                            <span key={r.name} className={r.color} style={{ flex: r.mins }} />
+                          ))}
+                        </div>
+                        <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                          {group.rows.map((r) => (
+                            <li key={r.name} className="flex items-center gap-2">
+                              <span className={`w-3 h-3 rounded-full ${r.color}`} />
+                              {r.name} <strong>{r.time}</strong>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                    <p className="text-xs text-[#171B4B]/55">A sample day, not your own data.</p>
                   </div>
 
                 </motion.div>
