@@ -8,12 +8,10 @@ interface HeaderProps {
 }
 
 const NAV_LINKS = [
-  { label: 'Home', href: '#home', id: 'home' },
-  { label: 'Calculator', href: '#calculator', id: 'calculator' },
-  { label: 'Saved time', href: '#saved-time', id: 'saved-time' },
-  { label: 'Features', href: '#features', id: 'features' },
-  { label: 'Explore App', href: '#screens', id: 'screens' },
-  { label: 'Privacy', href: '#privacy', id: 'privacy' },
+  { label: 'Story', href: '#home', id: 'home' },
+  { label: 'The 4 Stages', href: '#stages', id: 'stages' },
+  { label: 'Real Life', href: '#real-life', id: 'real-life' },
+  { label: 'How It Works', href: '#how-it-works', id: 'how-it-works' },
 ];
 
 export const Header: React.FC<HeaderProps> = ({ onOpenDownload }) => {
@@ -21,10 +19,18 @@ export const Header: React.FC<HeaderProps> = ({ onOpenDownload }) => {
   const [activeId, setActiveId] = useState<string>('home');
 
   useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMobileOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen]);
+
+  useEffect(() => {
     const sections = NAV_LINKS.map((l) => document.getElementById(l.id)).filter(
       (el): el is HTMLElement => el !== null
     );
     if (sections.length === 0) return;
+    setActiveId(sections[0].id);
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -43,13 +49,13 @@ export const Header: React.FC<HeaderProps> = ({ onOpenDownload }) => {
   }, []);
 
   return (
-    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 bg-[#FEFEFE]">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-3 sm:gap-8">
         {/* Zone 1: Brand Title */}
         <a
           href="#home"
           className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6424D9] rounded-lg"
-          aria-label="WYL – What You Lost Home"
+          aria-label="WYL – What You Lost, home"
         >
           <WylLogo size="md" />
         </a>
@@ -62,6 +68,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenDownload }) => {
               <a
                 key={link.href}
                 href={link.href}
+                aria-current={isActive ? 'location' : undefined}
                 className={`relative text-sm font-medium transition-colors duration-150 whitespace-nowrap shrink-0 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6424D9] rounded-sm ${
                   isActive
                     ? 'text-[#6424D9] font-semibold'
@@ -112,7 +119,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenDownload }) => {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:hidden overflow-y-auto max-h-[calc(100dvh-4rem)] bg-white"
+            className="lg:hidden overflow-y-auto max-h-[calc(100dvh-4rem)] bg-[#FEFEFE]"
           >
             <nav className="px-4 py-4 flex flex-col gap-1" aria-label="Mobile Navigation">
               {NAV_LINKS.map((link) => {

@@ -3,7 +3,7 @@ import React from 'react';
 const SCENES = [
   { photo: '/assets/yoga.jpg', title: 'Time for yourself', text: 'Give time for that long-pending health goal.', alt: 'A yoga class meditating on mats in a sunlit studio' },
   { photo: '/assets/work.jpg', title: 'Earn more', text: 'Take on a side project or a few extra hours of work.', alt: 'Two people working on laptops at a street cafe' },
-  { photo: '/assets/travel.jpg', title: 'Go somewhere new', text: 'Plan the trip, book it, pack for it.', alt: 'A woman walking along a seaside promenade' },
+  { photo: 'https://images.unsplash.com/36/xIsiRLngSRWN02yA2BbK_submission-photo-7.jpg?fm=jpg&q=75&w=1400&auto=format&fit=crop', title: 'Go somewhere new', text: 'Plan the trip, book it, pack for it.', alt: 'A woman with a backpack walking down a busy street' },
 ];
 
 export const SavedTimeSection: React.FC = () => (

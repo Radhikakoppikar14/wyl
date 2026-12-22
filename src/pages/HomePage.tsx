@@ -1,0 +1,571 @@
+import { useEffect, useRef, useState } from 'react';
+import { useInView, useReducedMotion } from 'framer-motion';
+import { ChevronLeft, ChevronRight, Check, X, Volume2, VolumeX } from 'lucide-react';
+import { AREAS, CHOICE, INTRO, MOMENTS, SLIDES, STAGES, Stage, WHY_WYL } from '../content/home';
+import type { MediaSlot } from '../types/media';
+import { AnimatedCounter, Reveal } from '../components/MotionPrimitives';
+
+const WRAP = 'max-w-7xl mx-auto px-5 sm:px-8';
+const SECTION = 'py-16 sm:py-24';
+const H2 = 'text-3xl sm:text-5xl font-extrabold tracking-tight text-balance';
+const CTA = 'wyl-press rounded-full bg-[#6424D9] hover:bg-[#521CB8] text-white font-bold px-7 py-3.5 cursor-pointer';
+const ROUND = 'wyl-press shrink-0 w-11 h-11 grid place-items-center rounded-full border border-white/35 bg-white/10 hover:bg-white/25 text-white backdrop-blur-sm cursor-pointer';
+const CHIP = 'wyl-press min-h-11 rounded-full px-4 text-sm font-semibold bg-[#F4F0FF] hover:bg-[#E7DFFF] aria-pressed:bg-[#6424D9] aria-pressed:text-white cursor-pointer';
+const EASE = 'ease-[cubic-bezier(0.22,1,0.36,1)]';
+const RATIO = { '16:9': 'aspect-video', '4:3': 'aspect-[4/3]', '3:2': 'aspect-[3/2]' };
+const AUTOPLAY_MS = 6000;
+const VIDEO_MS = 10000; // one full loop of the clip
+
+/** Image in a fixed-ratio box, or a tinted text tile when the slot has no file yet. */
+function Picture({ slot, className = '' }: { slot: MediaSlot; className?: string }) {
+  return (
+    <div className={`relative overflow-hidden bg-[#F1EBFF] ${RATIO[slot.aspect]} ${className}`}>
+      {slot.src ? (
+        <img
+          src={slot.src}
+          alt={slot.alt}
+          loading="lazy"
+          className="absolute inset-0 w-full h-full object-cover"
+          style={{ objectPosition: slot.position }}
+        />
+      ) : (
+        <p aria-hidden="true" className="absolute inset-0 grid place-items-center p-6 text-center text-lg font-bold text-[#6424D9]">
+          {slot.alt}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Small speaker button on a video. Browsers only allow sound after a click, so clips start muted. */
+function SoundButton({ on, onToggle, className = '' }: { on: boolean; onToggle: () => void; className?: string }) {
+  return (
+    <button
+      type="button"
+      aria-label="Video sound"
+      aria-pressed={on}
+      onClick={onToggle}
+      className={`wyl-press absolute right-3 top-3 sm:right-5 sm:top-5 z-10 w-11 h-11 grid place-items-center rounded-full bg-[#101334]/70 hover:bg-[#101334] text-white cursor-pointer ${className}`}
+    >
+      {on ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+    </button>
+  );
+}
+
+function HeroSlider({ onDownload }: { onDownload: () => void }) {
+  const [index, setIndex] = useState(0);
+  const [hover, setHover] = useState(false);
+  const [focusWithin, setFocusWithin] = useState(false);
+  const reduce = useReducedMotion();
+  const video = useRef<HTMLVideoElement>(null);
+  const [sound, setSound] = useState(false);
+  const region = useRef<HTMLDivElement>(null);
+  const inView = useInView(region, { amount: 0.3 });
+  const slide = SLIDES[index];
+  const onVideo = slide.type === 'video';
+
+  // Sound switches off when the visitor leaves the clip.
+  useEffect(() => {
+    if (!onVideo || !inView) setSound(false);
+  }, [onVideo, inView]);
+
+  const toggleSound = () => {
+    const el = video.current;
+    if (!el) return;
+    el.muted = sound;
+    if (!sound) el.play().catch(() => {});
+    setSound(!sound);
+  };
+
+  const go = (n: number) => {
+    setIndex((n + SLIDES.length) % SLIDES.length);
+  };
+
+  // Slides advance on their own; they hold while the visitor is hovering or using the keyboard.
+  useEffect(() => {
+    if (hover || focusWithin || sound || reduce) return;
+    const timer = setTimeout(() => setIndex((i) => (i + 1) % SLIDES.length), onVideo ? VIDEO_MS : AUTOPLAY_MS);
+    return () => clearTimeout(timer);
+  }, [index, hover, focusWithin, sound, reduce, onVideo]);
+
+  // The clip plays whenever its slide is showing.
+  useEffect(() => {
+    const el = video.current;
+    if (!el) return;
+    el.muted = !sound;
+    if (onVideo && (!reduce || sound)) el.play().catch(() => {});
+    else el.pause();
+  }, [onVideo, reduce, sound]);
+
+  return (
+    <div
+      ref={region}
+      role="region"
+      aria-roledescription="carousel"
+      aria-label="Life away from the screen"
+      tabIndex={0}
+      className="relative h-[calc(100svh-4rem)] min-h-[600px] max-h-[920px] overflow-hidden bg-[#101334] text-white focus-visible:-outline-offset-4"
+      onKeyDown={(e) => {
+        const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        go(index + step);
+      }}
+      // Keyboard users get a paused carousel.
+      onFocus={(e) => setFocusWithin(e.target.matches(':focus-visible'))}
+      onBlur={() => setFocusWithin(false)}
+    >
+      {SLIDES.map((s, n) => {
+        const active = n === index;
+        const zoom = s.motionPreset === 'settle' && active ? 'motion-safe:scale-[1.08]' : 'scale-100';
+        return (
+          <div key={s.id} inert={!active} className={`absolute inset-0 motion-safe:transition-opacity duration-1000 ${EASE} ${active ? 'opacity-100' : 'opacity-0'}`}>
+            <div className={`absolute inset-0 motion-safe:transition-transform duration-[7000ms] ease-out ${zoom}`}>
+              {s.type === 'video' ? (
+                <video ref={video} src={s.src ?? undefined} poster={s.poster} muted loop playsInline preload="none" aria-label={s.alt} className="w-full h-full object-cover" />
+              ) : (
+                s.src && <img src={s.src} alt={s.alt} fetchPriority={n === 0 ? 'high' : 'low'} className="w-full h-full object-cover" style={{ objectPosition: s.position }} />
+              )}
+            </div>
+          </div>
+        );
+      })}
+
+      {/* Scrims keep the headline readable over any photo. */}
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#101334]/85 via-[#101334]/40 to-transparent" />
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#101334]/90 via-transparent to-transparent" />
+      {onVideo && <SoundButton on={sound} onToggle={toggleSound} />}
+
+      <div className={`${WRAP} relative h-full flex flex-col justify-end pb-6 sm:pb-9`}>
+        <div className="my-auto max-w-3xl pt-10">
+          <h1 className="text-[2.75rem] leading-[1.05] sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-balance">
+            {INTRO.title.split(' ').map((word, n) => (
+              <span key={n}>
+                <span className="wyl-word" style={{ animationDelay: `${n * 70}ms` }}>
+                  {word}
+                </span>{' '}
+              </span>
+            ))}
+          </h1>
+          <p className="wyl-enter mt-5 max-w-xl text-lg sm:text-xl text-white/85">{INTRO.lead}</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <button type="button" className={CTA} onClick={onDownload}>
+              {INTRO.cta}
+            </button>
+            <a
+              href="#why"
+              onClick={(e) => {
+                // Scroll without changing the hash, which the router uses.
+                e.preventDefault();
+                document.getElementById('why')?.scrollIntoView();
+              }}
+              className="wyl-press rounded-full border border-white/45 hover:bg-white/15 font-bold px-7 py-3.5">
+              Why use WYL?
+            </a>
+          </div>
+        </div>
+
+        <div
+          className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-t border-white/25 pt-5"
+          onPointerEnter={(e) => setHover(e.pointerType === 'mouse')}
+          onPointerLeave={() => setHover(false)}
+        >
+          <p key={slide.id} className="wyl-enter">
+            <strong className="block font-display text-xl sm:text-2xl font-extrabold">{slide.headline}</strong>
+            <span className="text-white/80">{slide.caption}</span>
+          </p>
+          <div className="flex items-center gap-2">
+            {SLIDES.map((s, n) => (
+              <button key={s.id} type="button" aria-label={s.tag} aria-pressed={n === index} onClick={() => go(n)} className="group h-11 flex items-center px-0.5 cursor-pointer">
+                <span className="block h-1.5 w-7 sm:w-10 rounded-full bg-white/35 group-hover:bg-white/60 group-aria-pressed:bg-white transition-colors" />
+              </button>
+            ))}
+            <span className="flex gap-2 ml-auto sm:ml-3">
+              <button type="button" aria-label="Previous slide" className={ROUND} onClick={() => go(index - 1)}>
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button type="button" aria-label="Next slide" className={ROUND} onClick={() => go(index + 1)}>
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const SWAPS = [
+  { id: 'books', label: 'Read', each: 6, unit: 'books', note: 'at about 6 hours a book' },
+  { id: 'walks', label: 'Walk', each: 0.5, unit: 'half-hour walks', note: 'out in the fresh air' },
+  { id: 'sleep', label: 'Sleep', each: 8, unit: 'full nights of sleep', note: 'at 8 hours a night' },
+  { id: 'family', label: 'Family', each: 1, unit: 'unhurried dinners', note: 'at an hour each' },
+];
+
+/** The visitor sets daily scrolling time and sees what a year of it adds up to. */
+function YearOfScrolling() {
+  const [daily, setDaily] = useState(1);
+  const [swapId, setSwapId] = useState(SWAPS[0].id);
+  const swap = SWAPS.find((s) => s.id === swapId) ?? SWAPS[0];
+  const hours = Math.round(daily * 365);
+  const days = Math.round(hours / 24);
+
+  return (
+    <Reveal className="mt-16 rounded-[2rem] wyl-hero-card text-white px-5 py-10 sm:p-12">
+      <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
+        <div className="text-center">
+          <label htmlFor="daily-scroll" className="block text-lg sm:text-xl">
+            How long do you scroll each day?
+          </label>
+          <p className="mt-2 text-2xl font-extrabold font-display">
+            {daily} {daily === 1 ? 'hour' : 'hours'}
+          </p>
+          <input
+            id="daily-scroll"
+            type="range"
+            min={0.5}
+            max={6}
+            step={0.5}
+            value={daily}
+            onChange={(e) => setDaily(Number(e.target.value))}
+            className="wyl-slider w-full max-w-md mt-3 cursor-pointer"
+          />
+          <p className="mt-6 font-mono text-7xl sm:text-8xl font-extrabold text-[#FBBF24]">
+            <AnimatedCounter value={hours} />
+          </p>
+          <p className="text-lg sm:text-xl">hours a year</p>
+        </div>
+
+        <div className="rounded-3xl bg-white/10 p-5 sm:p-7">
+          <p className="text-lg font-bold">That is about {days} full days. Each square is one.</p>
+          <div aria-hidden="true" className="mt-4 flex flex-wrap content-start gap-1.5 min-h-[9.5rem]">
+            {Array.from({ length: days }, (_, n) => (
+              <span key={n} className="wyl-enter w-4 h-4 rounded bg-[#FBBF24] hover:scale-150 transition-transform" />
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-10 pt-8 border-t border-white/15 text-center">
+        <h3 className="text-2xl sm:text-4xl font-extrabold text-balance">{WHY_WYL.own.title}</h3>
+        <div role="group" aria-label="Choose what to do with the time" className="mt-5 flex flex-wrap justify-center gap-2">
+          {SWAPS.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              aria-pressed={s.id === swapId}
+              onClick={() => setSwapId(s.id)}
+              className="wyl-press min-h-11 rounded-full px-5 font-bold border border-white/35 hover:bg-white/15 aria-pressed:bg-white aria-pressed:text-[#171B4B] cursor-pointer"
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+        <p aria-live="polite" className="mt-5 text-xl sm:text-2xl">
+          <strong className="text-[#FBBF24]">{Math.floor(hours / swap.each).toLocaleString('en-IN')}</strong> {swap.unit}, {swap.note}.
+        </p>
+        <p className="mt-3 text-white/75">Start with ten minutes today.</p>
+      </div>
+    </Reveal>
+  );
+}
+
+function WhyWyl() {
+  const [areaId, setAreaId] = useState(AREAS[0].id);
+  const area = AREAS.find((a) => a.id === areaId) ?? AREAS[0];
+  const sides = [
+    { ...WHY_WYL.good, Icon: Check, card: 'bg-[#EAF8F1]', icon: 'bg-[#059669]' },
+    { ...WHY_WYL.bad, Icon: X, card: 'bg-[#FFF1E8]', icon: 'bg-[#C2410C]' },
+  ];
+
+  return (
+    <section id="why" className={SECTION}>
+      <div className={WRAP}>
+        <Reveal className="text-center max-w-3xl mx-auto">
+          <h2 className={H2}>{WHY_WYL.title}</h2>
+          <p className="mt-4 text-lg sm:text-xl text-[#171B4B]/75">{WHY_WYL.lead}</p>
+        </Reveal>
+
+        <div className="grid gap-4 md:grid-cols-2 mt-10">
+          {sides.map(({ title, items, Icon, card, icon }, n) => (
+            <Reveal key={title} delay={n * 0.12}>
+              <div className={`h-full rounded-3xl p-6 sm:p-9 ${card}`}>
+                <h3 className="text-xl sm:text-2xl font-extrabold">{title}</h3>
+                <ul className="mt-5 space-y-3.5">
+                  {items.map((item) => (
+                    <li key={item} className="flex items-start gap-3 text-base sm:text-lg">
+                      <span className={`shrink-0 mt-0.5 w-6 h-6 grid place-items-center rounded-full text-white ${icon}`}>
+                        <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                      </span>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+
+        <Reveal className="mt-16 text-center">
+          <h3 className="text-2xl sm:text-3xl font-extrabold">What happens to your day?</h3>
+          <div role="group" aria-label="Choose a part of life" className="mt-5 flex flex-wrap justify-center gap-2">
+            {AREAS.map((a) => (
+              <button key={a.id} type="button" aria-pressed={a.id === areaId} onClick={() => setAreaId(a.id)} className={CHIP}>
+                {a.label}
+              </button>
+            ))}
+          </div>
+        </Reveal>
+        <div aria-live="polite" className="mt-6">
+          <div key={area.id} className="wyl-enter grid lg:grid-cols-5 gap-5 items-stretch">
+            <Picture slot={area.media} className="lg:col-span-3 rounded-3xl" />
+            <div className="lg:col-span-2 grid gap-4">
+              <div className="rounded-3xl bg-[#FFF1E8] p-6 sm:p-8 flex flex-col justify-center">
+                <p className="text-sm font-bold text-[#9A3412]">When scrolling takes over</p>
+                <p className="mt-2 text-xl sm:text-2xl font-bold font-display">{area.drain}</p>
+              </div>
+              <div className="rounded-3xl bg-[#EAF8F1] p-6 sm:p-8 flex flex-col justify-center">
+                <p className="text-sm font-bold text-[#046C4E]">When you take it back</p>
+                <p className="mt-2 text-xl sm:text-2xl font-bold font-display">{area.gain}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <YearOfScrolling />
+      </div>
+    </section>
+  );
+}
+
+function StageExplorer() {
+  const [activeId, setActiveId] = useState<Stage['id']>('why');
+  const stage = STAGES.find((s) => s.id === activeId) ?? STAGES[0];
+
+  return (
+    <>
+      <div role="group" aria-label="Choose a stage" className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-10">
+        {STAGES.map((s, n) => (
+          <button
+            key={s.id}
+            type="button"
+            aria-pressed={s.id === activeId}
+            aria-controls="stage-panel"
+            onClick={() => setActiveId(s.id)}
+            className="group wyl-press relative h-44 sm:h-64 overflow-hidden rounded-3xl text-left text-white ring-offset-2 aria-pressed:ring-4 aria-pressed:ring-[#6424D9] cursor-pointer"
+          >
+            <img src={s.media.src ?? undefined} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover motion-safe:transition-transform duration-500 group-hover:scale-110" />
+            <span className="absolute inset-0 bg-gradient-to-t from-[#101334]/95 via-[#101334]/45 to-transparent" />
+            <span className="absolute inset-x-0 bottom-0 p-3 sm:p-5">
+              <span className="block text-xs font-bold text-white/80">Stage {n + 1}</span>
+              <span className="block font-display text-base sm:text-xl font-extrabold leading-snug">{s.title}</span>
+              <span className="hidden sm:block text-sm text-white/80 mt-1">{s.teaser}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <div id="stage-panel" aria-live="polite" className="mt-5 rounded-3xl bg-white border border-[#171B4B]/10 p-4 sm:p-6">
+        <div key={stage.id} className="wyl-enter grid gap-6 lg:grid-cols-2 lg:items-center">
+          <figure>
+            <Picture slot={stage.media} className="rounded-2xl" />
+            <figcaption className="mt-2 text-sm text-[#171B4B]/65">{stage.media.caption}</figcaption>
+          </figure>
+          <div>
+            <h3 className="text-xl sm:text-2xl font-extrabold text-balance">{stage.heading}</h3>
+            <p className="mt-2 text-[#171B4B]/75">{stage.body}</p>
+            <ul className="mt-4 divide-y divide-[#171B4B]/10">
+              {stage.points.map(([term, detail]) => (
+                <li key={term} className="py-2.5">
+                  <strong className="block">{term}</strong>
+                  <span className="text-[#171B4B]/70">{detail}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function ThenAndNow() {
+  const [reclaimed, setReclaimed] = useState(false);
+
+  return (
+    <>
+      <div role="group" aria-label="Compare moments" className="inline-flex flex-wrap gap-2 mt-6">
+        <button type="button" aria-pressed={!reclaimed} onClick={() => setReclaimed(false)} className={`${CHIP} text-[#171B4B]`}>
+          Then: scrolling
+        </button>
+        <button type="button" aria-pressed={reclaimed} onClick={() => setReclaimed(true)} className={`${CHIP} text-[#171B4B]`}>
+          Now: reclaimed
+        </button>
+      </div>
+
+      <ul aria-live="polite" className="grid gap-5 sm:grid-cols-3 mt-6">
+        {MOMENTS.map((m) => {
+          const shown = reclaimed ? m.now : m.then;
+          return (
+            <li key={m.id}>
+              <div className="grid">
+                {[m.then, m.now].map((slot, n) => {
+                  const active = (n === 1) === reclaimed;
+                  return (
+                    <div
+                      key={slot.id}
+                      aria-hidden={!active}
+                      className={`[grid-area:1/1] motion-safe:transition-opacity duration-700 ${EASE} ${active ? 'opacity-100' : 'opacity-0'}`}
+                    >
+                      <Picture slot={slot} className="rounded-3xl" />
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="mt-4 text-sm font-bold text-[#FBBF24]">{m.label}</p>
+              <p className="text-lg font-semibold">{shown.caption}</p>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+function ScrollOrLookUp({ onDownload }: { onDownload: () => void }) {
+  const [index, setIndex] = useState(0);
+  const reduce = useReducedMotion();
+  const box = useRef<HTMLDivElement>(null);
+  const inView = useInView(box, { amount: 0.3 });
+  const videos = useRef<(HTMLVideoElement | null)[]>([]);
+  const scene = CHOICE[index];
+  const [sound, setSound] = useState(false);
+
+  useEffect(() => {
+    if (!inView) setSound(false);
+  }, [inView]);
+
+  const toggleSound = () => {
+    const el = videos.current[index];
+    if (!el) return;
+    el.muted = sound;
+    if (!sound) el.play().catch(() => {});
+    setSound(!sound);
+  };
+
+  // Only the chosen clip plays, and only while it is on screen.
+  useEffect(() => {
+    videos.current.forEach((el, n) => {
+      if (!el) return;
+      el.muted = !(sound && n === index);
+      if (n === index && inView && (!reduce || sound)) el.play().catch(() => {});
+      else el.pause();
+    });
+  }, [index, inView, reduce, sound]);
+
+  const lookingUp = scene.id === 'lookup';
+
+  return (
+    // The background warms up when the visitor chooses to look up.
+    <div ref={box} className={`motion-safe:transition-colors duration-700 ${lookingUp ? 'bg-[#F7F8FC]' : 'bg-[#EEF0F7]'} ${SECTION}`}>
+      <div className={`${WRAP} grid gap-8 lg:grid-cols-12 lg:gap-12 lg:items-center`}>
+        <div aria-live="polite" className="lg:col-span-5 lg:min-h-[15rem] flex flex-col justify-end text-center lg:text-left">
+          <h2 key={scene.id} className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-balance">
+            {scene.headline.split(' ').map((word, n) => (
+              <span key={n}>
+                <span className="wyl-word" style={{ animationDelay: `${n * 80}ms` }}>
+                  {word}
+                </span>{' '}
+              </span>
+            ))}
+          </h2>
+          <p key={`${scene.id}-caption`} className="wyl-enter mt-4 text-lg text-[#171B4B]/75">
+            {scene.caption}
+          </p>
+        </div>
+
+        <div className="lg:col-span-7 lg:row-span-2 lg:col-start-6 lg:row-start-1">
+          <div className="relative aspect-video overflow-hidden rounded-3xl bg-[#171B4B] shadow-2xl shadow-[#171B4B]/20 ring-8 ring-white">
+            {CHOICE.map((c, n) => (
+              <video
+                key={c.id}
+                ref={(el) => {
+                  videos.current[n] = el;
+                }}
+                src={c.src}
+                poster={c.poster}
+                muted
+                loop
+                playsInline
+                preload="none"
+                aria-label={c.alt}
+                aria-hidden={n !== index}
+                className={`absolute inset-0 w-full h-full object-cover motion-safe:transition-[opacity,transform,filter] duration-1000 ${EASE} ${
+                  n === index ? 'opacity-100' : 'opacity-0 motion-safe:scale-105'
+                } ${c.id === 'scrolling' ? 'grayscale-[60%]' : ''}`}
+              />
+            ))}
+            <SoundButton on={sound} onToggle={toggleSound} />
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 lg:col-start-1 flex flex-col items-center lg:items-start gap-5">
+          <div role="group" aria-label="What happens next?" className="inline-flex gap-1 rounded-full bg-white p-1.5 shadow-sm">
+            {CHOICE.map((c, n) => (
+              <button
+                key={c.id}
+                type="button"
+                aria-pressed={n === index}
+                onClick={() => setIndex(n)}
+                className="wyl-press min-h-11 rounded-full px-6 font-bold aria-pressed:bg-[#171B4B] aria-pressed:text-white cursor-pointer"
+              >
+                {c.button}
+              </button>
+            ))}
+          </div>
+          <button type="button" className={CTA} onClick={onDownload}>
+            {INTRO.cta}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function HomePage({ onDownload }: { onDownload: () => void }) {
+  return (
+    <>
+      <section id="home">
+        <HeroSlider onDownload={onDownload} />
+      </section>
+
+      <WhyWyl />
+
+      <section id="stages" className={`bg-[#F7F8FC] ${SECTION}`}>
+        <div className={WRAP}>
+          <Reveal className="text-center">
+            <h2 className={H2}>The 4 stages</h2>
+            <p className="mt-3 text-lg text-[#171B4B]/70">Tap a stage to look closer.</p>
+          </Reveal>
+          <StageExplorer />
+        </div>
+      </section>
+
+      <section id="real-life" className={`bg-[#171B4B] text-white ${SECTION}`}>
+        <div className={`${WRAP} text-center`}>
+          <Reveal>
+            <h2 className={H2}>The same hours, spent differently</h2>
+          </Reveal>
+          <ThenAndNow />
+          <a href="#how-it-works" className="inline-block mt-8 py-2 font-bold text-white underline underline-offset-4">
+            See how WYL works
+          </a>
+        </div>
+      </section>
+
+      <section aria-label="Scroll or look up">
+        <ScrollOrLookUp onDownload={onDownload} />
+      </section>
+    </>
+  );
+}

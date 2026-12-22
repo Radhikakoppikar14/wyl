@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { X, Smartphone, Shield, FileText } from 'lucide-react';
 
 export type ModalType = 'download' | 'privacy' | 'terms' | null;
@@ -9,6 +9,40 @@ interface InfoModalsProps {
 }
 
 export const InfoModals: React.FC<InfoModalsProps> = ({ activeModal, onClose }) => {
+  const panel = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+
+  // Dialog keyboard behaviour: focus moves in, Tab stays in, Escape closes, focus returns.
+  useEffect(() => {
+    if (!activeModal) return;
+    const opener = document.activeElement as HTMLElement | null;
+    const focusable = () => Array.from(panel.current?.querySelectorAll<HTMLElement>('a[href], button') ?? []);
+    focusable()[0]?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close.current();
+      if (e.key !== 'Tab') return;
+      const items = focusable();
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last?.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first?.focus();
+      }
+    };
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = overflow;
+      opener?.focus();
+    };
+  }, [activeModal]);
+
   if (!activeModal) return null;
 
   return (
@@ -20,6 +54,7 @@ export const InfoModals: React.FC<InfoModalsProps> = ({ activeModal, onClose }) 
       onClick={onClose}
     >
       <div
+        ref={panel}
         className="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[90dvh] sm:max-h-[88vh] overflow-y-auto overscroll-contain shadow-2xl border border-[#171B4B]/10"
         onClick={(e) => e.stopPropagation()}
       >
@@ -39,7 +74,7 @@ export const InfoModals: React.FC<InfoModalsProps> = ({ activeModal, onClose }) 
                   {activeModal === 'terms' && 'Terms & Conditions'}
                 </h3>
                 <p className="text-xs text-[#171B4B]/60">
-                  {activeModal === 'download' && 'Android MVP · No account required'}
+                  {activeModal === 'download' && 'For Android · No account needed'}
                   {activeModal === 'privacy' && 'Documented on-device privacy principles'}
                   {activeModal === 'terms' && 'WYL – What You Lost'}
                 </p>
@@ -85,7 +120,7 @@ export const InfoModals: React.FC<InfoModalsProps> = ({ activeModal, onClose }) 
                   className="inline-flex items-center justify-center gap-2 w-full px-5 py-3 rounded-xl bg-[#6424D9] hover:bg-[#521CB8] text-white text-sm font-semibold transition-colors"
                 >
                   <Smartphone className="w-4 h-4" />
-                  Download WYL for Android (APK, 3.1 MB)
+                  Download WYL for Android (3.1 MB)
                 </a>
                 <p className="text-xs text-[#171B4B]/60 leading-relaxed">
                   Your phone may ask you to allow installs from your browser, because this beta is not on Google Play yet.
