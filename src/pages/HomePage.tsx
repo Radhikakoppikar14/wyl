@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useInView, useReducedMotion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Volume2, VolumeX, Phone, BookOpen, Map as MapIcon, Tv, HelpCircle, Moon, MessageCircle, BatteryLow, Smartphone } from 'lucide-react';
+import { Volume2, VolumeX, Phone, BookOpen, Map as MapIcon, Tv, HelpCircle, Moon, MessageCircle, BatteryLow, Smartphone } from 'lucide-react';
 import { AREAS, CHOICE, INTRO, MOMENTS, SLIDES, STAGES, Stage, WHY_WYL } from '../content/home';
 import type { MediaSlot } from '../types/media';
 import { AnimatedCounter, Reveal } from '../components/MotionPrimitives';
@@ -9,7 +9,6 @@ const WRAP = 'max-w-7xl mx-auto px-5 sm:px-8';
 const SECTION = 'py-16 sm:py-24';
 const H2 = 'text-3xl sm:text-5xl font-extrabold tracking-tight text-balance';
 const CTA = 'wyl-press rounded-full bg-[#6424D9] hover:bg-[#521CB8] text-white font-bold px-7 py-3.5 cursor-pointer';
-const ROUND = 'wyl-press shrink-0 w-11 h-11 grid place-items-center rounded-full border border-white/35 bg-white/10 hover:bg-white/25 text-white backdrop-blur-sm cursor-pointer';
 const CHIP = 'wyl-press min-h-11 rounded-full px-4 text-sm font-semibold bg-[#F4F0FF] hover:bg-[#E7DFFF] aria-pressed:bg-[#6424D9] aria-pressed:text-white cursor-pointer';
 const EASE = 'ease-[cubic-bezier(0.22,1,0.36,1)]';
 const RATIO = { '16:9': 'aspect-video', '4:3': 'aspect-[4/3]', '3:2': 'aspect-[3/2]' };
@@ -54,101 +53,47 @@ function SoundButton({ on, onToggle, className = '' }: { on: boolean; onToggle: 
 
 function HeroSlider({ onDownload }: { onDownload: () => void }) {
   const [index, setIndex] = useState(0);
-  const [hover, setHover] = useState(false);
-  const [focusWithin, setFocusWithin] = useState(false);
+  const [hold, setHold] = useState(false);
+  const startX = useRef(0);
   const reduce = useReducedMotion();
   const video = useRef<HTMLVideoElement>(null);
   const [sound, setSound] = useState(false);
   const region = useRef<HTMLDivElement>(null);
   const inView = useInView(region, { amount: 0.3 });
-  const slide = SLIDES[index];
-  const onVideo = slide.type === 'video';
+  const onVideo = SLIDES[index].type === 'video';
 
   // Sound switches off when the visitor leaves the clip.
   useEffect(() => {
     if (!onVideo || !inView) setSound(false);
   }, [onVideo, inView]);
 
-  const toggleSound = () => {
-    const el = video.current;
-    if (!el) return;
-    el.muted = sound;
-    if (!sound) el.play().catch(() => {});
-    setSound(!sound);
-  };
-
-  const go = (n: number) => {
-    setIndex((n + SLIDES.length) % SLIDES.length);
-  };
-
-  // Slides advance on their own; they hold while the visitor is hovering or using the keyboard.
+  // Pictures change in turn until the visitor takes over.
   useEffect(() => {
-    if (hover || focusWithin || sound || reduce) return;
+    if (hold || sound || reduce) return;
     const timer = setTimeout(() => setIndex((i) => (i + 1) % SLIDES.length), onVideo ? VIDEO_MS : AUTOPLAY_MS);
     return () => clearTimeout(timer);
-  }, [index, hover, focusWithin, sound, reduce, onVideo]);
+  }, [index, hold, sound, reduce, onVideo]);
 
-  // The clip plays whenever its slide is showing.
   useEffect(() => {
     const el = video.current;
     if (!el) return;
     el.muted = !sound;
-    if (onVideo && (!reduce || sound)) el.play().catch(() => {});
+    if (onVideo && inView && (!reduce || sound)) el.play().catch(() => {});
     else el.pause();
-  }, [onVideo, reduce, sound]);
+  }, [onVideo, inView, reduce, sound]);
+
+  const go = (n: number) => {
+    setIndex((n + SLIDES.length) % SLIDES.length);
+    setHold(true);
+  };
 
   return (
-    <div
-      ref={region}
-      role="region"
-      aria-roledescription="carousel"
-      aria-label="Life away from the screen"
-      tabIndex={0}
-      className="relative h-[calc(100svh-4rem)] min-h-[600px] max-h-[920px] overflow-hidden bg-[#101334] text-white focus-visible:-outline-offset-4"
-      onKeyDown={(e) => {
-        const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        if (!step) return;
-        e.preventDefault();
-        go(index + step);
-      }}
-      // Keyboard users get a paused carousel.
-      onFocus={(e) => setFocusWithin(e.target.matches(':focus-visible'))}
-      onBlur={() => setFocusWithin(false)}
-    >
-      {SLIDES.map((s, n) => {
-        const active = n === index;
-        const zoom = s.motionPreset === 'settle' && active ? 'motion-safe:scale-[1.08]' : 'scale-100';
-        return (
-          <div key={s.id} inert={!active} className={`absolute inset-0 motion-safe:transition-opacity duration-1000 ${EASE} ${active ? 'opacity-100' : 'opacity-0'}`}>
-            <div className={`absolute inset-0 motion-safe:transition-transform duration-[7000ms] ease-out ${zoom}`}>
-              {s.type === 'video' ? (
-                <video ref={video} src={s.src ?? undefined} poster={s.poster} muted loop playsInline preload="none" aria-label={s.alt} className="w-full h-full object-cover" />
-              ) : (
-                s.src && <img src={s.src} alt={s.alt} fetchPriority={n === 0 ? 'high' : 'low'} className="w-full h-full object-cover" style={{ objectPosition: s.position }} />
-              )}
-            </div>
-          </div>
-        );
-      })}
-
-      {/* Scrims keep the headline readable over any photo. */}
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#101334]/85 via-[#101334]/40 to-transparent" />
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#101334]/90 via-transparent to-transparent" />
-      {onVideo && <SoundButton on={sound} onToggle={toggleSound} />}
-
-      <div className={`${WRAP} relative h-full flex flex-col justify-end pb-6 sm:pb-9`}>
-        <div className="my-auto max-w-3xl pt-10">
-          <h1 className="text-[2.75rem] leading-[1.05] sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-balance">
-            {INTRO.title.split(' ').map((word, n) => (
-              <span key={n}>
-                <span className="wyl-word" style={{ animationDelay: `${n * 70}ms` }}>
-                  {word}
-                </span>{' '}
-              </span>
-            ))}
-          </h1>
-          <p className="wyl-enter mt-5 max-w-xl text-lg sm:text-xl text-white/85">{INTRO.lead}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
+    <div ref={region} className="bg-[#101334] text-white">
+      <div className={`${WRAP} grid gap-6 py-6 lg:grid-cols-12 lg:gap-10 lg:h-[calc(100svh-4rem)] lg:min-h-[36rem] lg:max-h-[48rem]`}>
+        <div className="min-w-0 lg:col-span-5 flex flex-col justify-center">
+          <h1 className="text-4xl sm:text-5xl leading-[1.1] font-extrabold tracking-tight text-balance">{INTRO.title}</h1>
+          <p className="mt-4 text-lg text-white/85">{INTRO.lead}</p>
+          <div className="mt-5 flex flex-wrap gap-3">
             <button type="button" className={CTA} onClick={onDownload}>
               {INTRO.cta}
             </button>
@@ -163,32 +108,44 @@ function HeroSlider({ onDownload }: { onDownload: () => void }) {
               Why use WYL?
             </a>
           </div>
+          <div role="group" aria-label="Life away from the screen" className="mt-8 grid grid-cols-2 gap-3">
+            {SLIDES.map((s, n) => (
+              <button
+                key={s.id}
+                type="button"
+                aria-pressed={n === index}
+                onClick={() => go(n)}
+                className="wyl-press min-h-14 rounded-2xl px-4 py-3 text-left font-bold bg-white/10 hover:bg-white/20 aria-pressed:bg-white aria-pressed:text-[#171B4B] cursor-pointer"
+              >
+                {s.headline}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div
-          className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between border-t border-white/25 pt-5"
-          onPointerEnter={(e) => setHover(e.pointerType === 'mouse')}
-          onPointerLeave={() => setHover(false)}
+          className="relative order-first lg:order-none lg:col-span-7 min-w-0 aspect-[4/3] lg:aspect-auto lg:h-full overflow-hidden rounded-3xl bg-[#171B4B] touch-pan-y"
+          onPointerEnter={(e) => e.pointerType === 'mouse' && setHold(true)}
+          onPointerLeave={(e) => e.pointerType === 'mouse' && setHold(false)}
+          onPointerDown={(e) => (startX.current = e.clientX)}
+          onPointerUp={(e) => {
+            const moved = e.clientX - startX.current;
+            if (Math.abs(moved) > 50) go(index + (moved < 0 ? 1 : -1));
+          }}
         >
-          <p key={slide.id} className="wyl-enter">
-            <strong className="block font-display text-xl sm:text-2xl font-extrabold">{slide.headline}</strong>
-            <span className="text-white/80">{slide.caption}</span>
+          {SLIDES.map((s, n) => (
+            <div key={s.id} aria-hidden={n !== index} className={`absolute inset-0 motion-safe:transition-opacity duration-700 ${EASE} ${n === index ? 'opacity-100' : 'opacity-0'}`}>
+              {s.type === 'video' ? (
+                <video ref={video} src={s.src ?? undefined} poster={s.poster} muted loop playsInline preload="none" aria-label={s.alt} className="w-full h-full object-cover" />
+              ) : (
+                <img src={s.src ?? undefined} alt={s.alt} draggable={false} className="w-full h-full object-cover" />
+              )}
+            </div>
+          ))}
+          <p key={index} className="wyl-enter absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#101334]/90 to-transparent p-5 pt-14 text-lg font-semibold">
+            {SLIDES[index].caption}
           </p>
-          <div className="flex items-center gap-2">
-            {SLIDES.map((s, n) => (
-              <button key={s.id} type="button" aria-label={s.tag} aria-pressed={n === index} onClick={() => go(n)} className="group h-11 flex items-center px-0.5 cursor-pointer">
-                <span className="block h-1.5 w-7 sm:w-10 rounded-full bg-white/35 group-hover:bg-white/60 group-aria-pressed:bg-white transition-colors" />
-              </button>
-            ))}
-            <span className="flex gap-2 ml-auto sm:ml-3">
-              <button type="button" aria-label="Previous slide" className={ROUND} onClick={() => go(index - 1)}>
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <button type="button" aria-label="Next slide" className={ROUND} onClick={() => go(index + 1)}>
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </span>
-          </div>
+          {onVideo && <SoundButton on={sound} onToggle={() => setSound(!sound)} />}
         </div>
       </div>
     </div>
@@ -202,7 +159,6 @@ const SWAPS = [
   { id: 'family', label: 'Family', each: 1, unit: 'unhurried dinners', note: 'at an hour each' },
 ];
 
-/** The visitor sets daily scrolling time and sees what a year of it adds up to. */
 function YearOfScrolling() {
   const [daily, setDaily] = useState(1);
   const [swapId, setSwapId] = useState(SWAPS[0].id);
