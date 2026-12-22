@@ -6,7 +6,7 @@ import type { MediaSlot } from '../types/media';
 import { AnimatedCounter, Reveal } from '../components/MotionPrimitives';
 
 const WRAP = 'max-w-7xl mx-auto px-5 sm:px-8';
-const SECTION = 'py-16 sm:py-24';
+const SECTION = 'py-8 sm:py-10';
 const H2 = 'text-3xl sm:text-5xl font-extrabold tracking-tight text-balance';
 const CTA = 'wyl-press rounded-full bg-[#6424D9] hover:bg-[#521CB8] text-white font-bold px-7 py-3.5 cursor-pointer';
 const CHIP = 'wyl-press min-h-11 rounded-full px-4 text-sm font-semibold bg-[#F4F0FF] hover:bg-[#E7DFFF] aria-pressed:bg-[#6424D9] aria-pressed:text-white cursor-pointer';
@@ -167,8 +167,8 @@ function YearOfScrolling() {
   const days = Math.round(hours / 24);
 
   return (
-    <Reveal className="mt-16 rounded-[2rem] wyl-hero-card text-white px-5 py-10 sm:p-12">
-      <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
+    <Reveal className="mt-8 rounded-[2rem] wyl-hero-card text-white px-5 py-6 sm:px-10 sm:py-7">
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-center">
         <div>
           <label htmlFor="daily-scroll" className="block text-lg sm:text-xl">
             How long do you scroll each day?
@@ -184,27 +184,27 @@ function YearOfScrolling() {
             step={0.5}
             value={daily}
             onChange={(e) => setDaily(Number(e.target.value))}
-            className="wyl-slider w-full max-w-md mt-3 cursor-pointer"
+            className="wyl-slider w-full max-w-md mt-1 cursor-pointer"
           />
-          <p className="mt-6 font-mono text-7xl sm:text-8xl font-extrabold text-[#FBBF24]">
+          <p className="mt-2 font-mono text-6xl sm:text-7xl font-extrabold text-[#FBBF24]">
             <AnimatedCounter value={hours} />
           </p>
           <p className="text-lg sm:text-xl">hours a year</p>
         </div>
 
-        <div className="rounded-3xl bg-white/10 p-5 sm:p-7">
+        <div className="rounded-3xl bg-white/10 p-5">
           <p className="text-lg font-bold">That is about {days} full days. Each square is one.</p>
-          <div aria-hidden="true" className="mt-4 flex flex-wrap content-start gap-1.5 min-h-[9.5rem]">
+          <div aria-hidden="true" className="mt-3 flex flex-wrap content-start gap-1 min-h-[5rem]">
             {Array.from({ length: days }, (_, n) => (
-              <span key={n} className="wyl-enter w-4 h-4 rounded bg-[#FBBF24] hover:scale-150 transition-transform" />
+              <span key={n} className="wyl-enter w-3 h-3 rounded-sm bg-[#FBBF24] hover:scale-150 transition-transform" />
             ))}
           </div>
         </div>
       </div>
 
-      <div className="mt-10 pt-8 border-t border-white/15">
+      <div className="mt-5 pt-5 border-t border-white/15">
         <h3 className={H2}>{WHY_WYL.own.title}</h3>
-        <div role="group" aria-label="Choose what to do with the time" className="mt-5 flex flex-wrap gap-2">
+        <div role="group" aria-label="Choose what to do with the time" className="mt-3 flex flex-wrap gap-2">
           {SWAPS.map((s) => (
             <button
               key={s.id}
@@ -217,10 +217,10 @@ function YearOfScrolling() {
             </button>
           ))}
         </div>
-        <p aria-live="polite" className="mt-5 text-xl sm:text-2xl">
+        <p aria-live="polite" className="mt-3 text-xl sm:text-2xl">
           <strong className="text-[#FBBF24]">{Math.floor(hours / swap.each).toLocaleString('en-IN')}</strong> {swap.unit}, {swap.note}.
         </p>
-        <p className="mt-3 text-white/75">Start with ten minutes today.</p>
+        <p className="mt-1 text-white/75">Start with ten minutes today.</p>
       </div>
     </Reveal>
   );
@@ -282,7 +282,7 @@ function WhyWyl() {
 
         <PhoneSplit />
 
-        <Reveal className="mt-16">
+        <Reveal className="mt-8">
           <h3 className={H2}>What happens to your day?</h3>
           <div role="group" aria-label="Choose a part of life" className="mt-5 flex flex-wrap gap-2">
             {AREAS.map((a) => (
