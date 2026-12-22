@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useInView, useReducedMotion } from 'framer-motion';
-import { Volume2, VolumeX, Phone, BookOpen, Map as MapIcon, Tv, HelpCircle, Moon, MessageCircle, BatteryLow, Smartphone } from 'lucide-react';
+import { Volume2, VolumeX, Play, Pause, Phone, BookOpen, Map as MapIcon, Tv, HelpCircle, Moon, MessageCircle, BatteryLow, Smartphone } from 'lucide-react';
 import { AREAS, CHOICE, INTRO, MOMENTS, SLIDES, STAGES, Stage, WHY_WYL } from '../content/home';
 import type { MediaSlot } from '../types/media';
 import { AnimatedCounter, Reveal } from '../components/MotionPrimitives';
@@ -51,6 +51,19 @@ function SoundButton({ on, onToggle, className = '' }: { on: boolean; onToggle: 
   );
 }
 
+function PlayButton({ paused, onToggle }: { paused: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label={paused ? 'Play video' : 'Pause video'}
+      onClick={onToggle}
+      className="wyl-press absolute right-16 top-3 sm:right-[4.75rem] sm:top-5 z-10 w-11 h-11 grid place-items-center rounded-full bg-[#101334]/70 hover:bg-[#101334] text-white cursor-pointer"
+    >
+      {paused ? <Play className="w-5 h-5" /> : <Pause className="w-5 h-5" />}
+    </button>
+  );
+}
+
 function HeroSlider({ onDownload }: { onDownload: () => void }) {
   const [index, setIndex] = useState(0);
   const [hold, setHold] = useState(false);
@@ -61,6 +74,10 @@ function HeroSlider({ onDownload }: { onDownload: () => void }) {
   const region = useRef<HTMLDivElement>(null);
   const inView = useInView(region, { amount: 0.3 });
   const onVideo = SLIDES[index].type === 'video';
+  const [paused, setPaused] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  // A new slide always starts playing.
+  useEffect(() => setPaused(false), [index]);
 
   // Sound switches off when the visitor leaves the clip.
   useEffect(() => {
@@ -69,18 +86,18 @@ function HeroSlider({ onDownload }: { onDownload: () => void }) {
 
   // Pictures change in turn until the visitor takes over.
   useEffect(() => {
-    if (hold || sound || reduce) return;
+    if (hold || sound || reduce || (onVideo && paused)) return;
     const timer = setTimeout(() => setIndex((i) => (i + 1) % SLIDES.length), onVideo ? VIDEO_MS : AUTOPLAY_MS);
     return () => clearTimeout(timer);
-  }, [index, hold, sound, reduce, onVideo]);
+  }, [index, hold, sound, reduce, onVideo, paused]);
 
   useEffect(() => {
     const el = video.current;
     if (!el) return;
     el.muted = !sound;
-    if (onVideo && inView && (!reduce || sound)) el.play().catch(() => {});
+    if (!paused && onVideo && inView && (!reduce || sound)) el.play().catch(() => {});
     else el.pause();
-  }, [onVideo, inView, reduce, sound]);
+  }, [onVideo, inView, reduce, sound, paused]);
 
   const go = (n: number) => {
     setIndex((n + SLIDES.length) % SLIDES.length);
@@ -136,7 +153,10 @@ function HeroSlider({ onDownload }: { onDownload: () => void }) {
           {SLIDES.map((s, n) => (
             <div key={s.id} aria-hidden={n !== index} className={`absolute inset-0 motion-safe:transition-opacity duration-700 ${EASE} ${n === index ? 'opacity-100' : 'opacity-0'}`}>
               {s.type === 'video' ? (
-                <video ref={video} src={s.src ?? undefined} poster={s.poster} muted loop playsInline preload="none" aria-label={s.alt} className="w-full h-full object-cover" />
+                <video ref={video} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} src={s.src ?? undefined} poster={s.poster} muted loop={!sound} onEnded={() => {
+                  setSound(false);
+                  setIndex((n + 1) % SLIDES.length);
+                }} playsInline preload="none" aria-label={s.alt} className="w-full h-full object-cover" />
               ) : (
                 <img src={s.src ?? undefined} alt={s.alt} draggable={false} className="w-full h-full object-cover" />
               )}
@@ -145,7 +165,19 @@ function HeroSlider({ onDownload }: { onDownload: () => void }) {
           <p key={index} className="wyl-enter absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#101334]/90 to-transparent p-5 pt-14 text-lg font-semibold">
             {SLIDES[index].caption}
           </p>
-          {onVideo && <SoundButton on={sound} onToggle={() => setSound(!sound)} />}
+          {onVideo && (
+            <>
+              <PlayButton
+                paused={!playing}
+                onToggle={() => {
+                  setPaused(playing);
+                  if (playing) video.current?.pause();
+                  else video.current?.play().catch(() => {});
+                }}
+              />
+              <SoundButton on={sound} onToggle={() => setSound(!sound)} />
+            </>
+          )}
         </div>
       </div>
     </div>
@@ -416,6 +448,10 @@ function ScrollOrLookUp({ onDownload }: { onDownload: () => void }) {
   const videos = useRef<(HTMLVideoElement | null)[]>([]);
   const scene = CHOICE[index];
   const [sound, setSound] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  // A newly chosen clip always starts playing.
+  useEffect(() => setPaused(false), [index]);
 
   useEffect(() => {
     if (!inView) setSound(false);
@@ -425,7 +461,10 @@ function ScrollOrLookUp({ onDownload }: { onDownload: () => void }) {
     const el = videos.current[index];
     if (!el) return;
     el.muted = sound;
-    if (!sound) el.play().catch(() => {});
+    if (!sound) {
+      setPaused(false);
+      el.play().catch(() => {});
+    }
     setSound(!sound);
   };
 
@@ -434,10 +473,10 @@ function ScrollOrLookUp({ onDownload }: { onDownload: () => void }) {
     videos.current.forEach((el, n) => {
       if (!el) return;
       el.muted = !(sound && n === index);
-      if (n === index && inView && (!reduce || sound)) el.play().catch(() => {});
+      if (!paused && n === index && inView && (!reduce || sound)) el.play().catch(() => {});
       else el.pause();
     });
-  }, [index, inView, reduce, sound]);
+  }, [index, inView, reduce, sound, paused]);
 
   const lookingUp = scene.id === 'lookup';
 
@@ -474,6 +513,8 @@ function ScrollOrLookUp({ onDownload }: { onDownload: () => void }) {
                 loop
                 playsInline
                 preload="none"
+                onPlay={() => n === index && setPlaying(true)}
+                onPause={() => n === index && setPlaying(false)}
                 aria-label={c.alt}
                 aria-hidden={n !== index}
                 className={`absolute inset-0 w-full h-full object-cover motion-safe:transition-[opacity,transform,filter] duration-1000 ${EASE} ${
@@ -481,6 +522,15 @@ function ScrollOrLookUp({ onDownload }: { onDownload: () => void }) {
                 } ${c.id === 'scrolling' ? 'grayscale-[60%]' : ''}`}
               />
             ))}
+            <PlayButton
+              paused={!playing}
+              onToggle={() => {
+                const el = videos.current[index];
+                setPaused(playing);
+                if (playing) el?.pause();
+                else el?.play().catch(() => {});
+              }}
+            />
             <SoundButton on={sound} onToggle={toggleSound} />
           </div>
         </div>
@@ -508,12 +558,60 @@ function ScrollOrLookUp({ onDownload }: { onDownload: () => void }) {
   );
 }
 
+const WHAT_TABS = [
+  { Icon: Smartphone, label: 'You choose the apps', text: 'Pick which apps count. Nothing is measured until you agree.' },
+  { Icon: BookOpen, label: 'Weekly reports', text: 'See today’s time, 7-day and 30-day summaries, and how your use changes.' },
+  { Icon: Moon, label: 'Personal goals', text: 'Set a daily limit, or try the 7-day challenge of 30 minutes a day.' },
+  { Icon: MessageCircle, label: 'Your privacy', text: 'No account needed. Your data stays on your device, and you can erase it in one tap.' },
+];
+
+function WhatIsWyl() {
+  const [active, setActive] = useState(0);
+  return (
+    <section id="what" className={`bg-gradient-to-br from-[#F4F0FF] via-white to-[#FFF6DD] ${SECTION}`}>
+      <Reveal className={`${WRAP} grid gap-10 lg:grid-cols-2 lg:gap-16 lg:items-center`}>
+        <div>
+          <h2 className={H2}>
+            What is <span className="bg-gradient-to-r from-[#6424D9] to-[#C026D3] bg-clip-text text-transparent">WYL?</span>
+          </h2>
+          <p className="mt-4 text-xl leading-relaxed text-[#171B4B]/80">
+            A free utility that shows where your scrolling time goes, so you can spend more of it on people and plans.
+          </p>
+          <div className="mt-6 grid gap-3">
+            {WHAT_TABS.map((t, n) => (
+              <div key={t.label} className={`rounded-2xl border-l-4 bg-white px-4 shadow-sm ${n === active ? 'border-[#6424D9] shadow-lg shadow-[#6424D9]/10' : 'border-transparent'}`}>
+                <h3>
+                  <button
+                    type="button"
+                    aria-expanded={n === active}
+                    onClick={() => setActive(n)}
+                    className="group flex min-h-14 w-full items-center gap-4 py-3 text-left text-xl font-extrabold hover:text-[#6424D9] aria-expanded:text-[#6424D9] cursor-pointer"
+                  >
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-[#F1EBFF] text-[#6424D9] group-aria-expanded:bg-[#6424D9] group-aria-expanded:text-white">
+                      <t.Icon aria-hidden="true" className="h-5 w-5" />
+                    </span>
+                    <span className="flex-1">{t.label}</span>
+                  </button>
+                </h3>
+                {n === active && <p className="wyl-enter pb-4 pl-[3.75rem] text-lg text-[#171B4B]/75">{t.text}</p>}
+              </div>
+            ))}
+          </div>
+        </div>
+        <Picture slot={MOMENTS[1].now} className="rounded-[2rem] shadow-2xl shadow-[#6424D9]/25" />
+      </Reveal>
+    </section>
+  );
+}
+
 export function HomePage({ onDownload }: { onDownload: () => void }) {
   return (
     <>
       <section id="home">
         <HeroSlider onDownload={onDownload} />
       </section>
+
+      <WhatIsWyl />
 
       <WhyWyl />
 
