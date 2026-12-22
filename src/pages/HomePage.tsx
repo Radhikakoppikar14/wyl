@@ -598,7 +598,12 @@ function WhatIsWyl() {
             ))}
           </div>
         </div>
-        <Picture slot={MOMENTS[1].now} className="rounded-[2rem] shadow-2xl shadow-[#6424D9]/25" />
+        <img
+          src="https://images.pexels.com/photos/6457517/pexels-photo-6457517.jpeg?auto=compress&cs=tinysrgb&w=1200"
+          alt="Friends chatting at a cafe table over coffee"
+          loading="lazy"
+          className="w-full aspect-[4/3] object-cover rounded-[2rem] shadow-2xl shadow-[#6424D9]/25"
+        />
       </Reveal>
     </section>
   );
