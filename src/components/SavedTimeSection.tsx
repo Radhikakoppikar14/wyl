@@ -10,7 +10,7 @@ export const SavedTimeSection: React.FC = () => (
   <section id="saved-time" className="py-8 sm:py-10 bg-[#171B4B] text-white">
     <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-4">
       <div className="space-y-1">
-        <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">What would you do with 2 more hours?</h2>
+        <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight">What would you do with 2 more hours?</h2>
         <p className="text-white/75">
           Save 2 of your 24 hours each day and you have 730 hours a year, about 30 full days.
         </p>

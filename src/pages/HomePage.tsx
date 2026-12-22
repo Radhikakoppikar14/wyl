@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useInView, useReducedMotion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Check, X, Volume2, VolumeX } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Volume2, VolumeX, Phone, BookOpen, Map as MapIcon, Tv, HelpCircle, Moon, MessageCircle, BatteryLow, Smartphone } from 'lucide-react';
 import { AREAS, CHOICE, INTRO, MOMENTS, SLIDES, STAGES, Stage, WHY_WYL } from '../content/home';
 import type { MediaSlot } from '../types/media';
 import { AnimatedCounter, Reveal } from '../components/MotionPrimitives';
@@ -213,7 +213,7 @@ function YearOfScrolling() {
   return (
     <Reveal className="mt-16 rounded-[2rem] wyl-hero-card text-white px-5 py-10 sm:p-12">
       <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
-        <div className="text-center">
+        <div>
           <label htmlFor="daily-scroll" className="block text-lg sm:text-xl">
             How long do you scroll each day?
           </label>
@@ -246,9 +246,9 @@ function YearOfScrolling() {
         </div>
       </div>
 
-      <div className="mt-10 pt-8 border-t border-white/15 text-center">
-        <h3 className="text-2xl sm:text-4xl font-extrabold text-balance">{WHY_WYL.own.title}</h3>
-        <div role="group" aria-label="Choose what to do with the time" className="mt-5 flex flex-wrap justify-center gap-2">
+      <div className="mt-10 pt-8 border-t border-white/15">
+        <h3 className={H2}>{WHY_WYL.own.title}</h3>
+        <div role="group" aria-label="Choose what to do with the time" className="mt-5 flex flex-wrap gap-2">
           {SWAPS.map((s) => (
             <button
               key={s.id}
@@ -270,45 +270,65 @@ function YearOfScrolling() {
   );
 }
 
-function WhyWyl() {
-  const [areaId, setAreaId] = useState(AREAS[0].id);
-  const area = AREAS.find((a) => a.id === areaId) ?? AREAS[0];
+const GOOD_ICONS = [Phone, BookOpen, MapIcon, Tv];
+const BAD_ICONS = [HelpCircle, Moon, MessageCircle, BatteryLow];
+
+/** Infographic: one phone, two directions. */
+function PhoneSplit() {
   const sides = [
-    { ...WHY_WYL.good, Icon: Check, card: 'bg-[#EAF8F1]', icon: 'bg-[#059669]' },
-    { ...WHY_WYL.bad, Icon: X, card: 'bg-[#FFF1E8]', icon: 'bg-[#C2410C]' },
+    { ...WHY_WYL.good, icons: GOOD_ICONS, order: 'lg:order-1', row: 'lg:flex-row-reverse lg:text-right', title_: 'lg:text-right text-[#047857]', dot: 'bg-[#047857]', line: 'bg-[#047857]/40', pill: 'bg-[#EAF8F1]' },
+    { ...WHY_WYL.bad, icons: BAD_ICONS, order: 'lg:order-3', row: '', title_: 'text-[#C2410C]', dot: 'bg-[#C2410C]', line: 'bg-[#C2410C]/40', pill: 'bg-[#FFF1E8]' },
   ];
 
   return (
+    <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_auto_1fr] lg:gap-0 lg:items-center">
+      <div aria-hidden="true" className="order-first lg:order-2 justify-self-center w-44 h-44 rounded-full p-3 bg-[conic-gradient(from_180deg,#047857_0_50%,#C2410C_50%_100%)]">
+        <div className="w-full h-full rounded-full bg-white grid place-content-center justify-items-center text-center">
+          <Smartphone className="w-14 h-14 text-[#6424D9]" strokeWidth={1.5} />
+          <span className="mt-1 font-display font-extrabold">Your phone</span>
+        </div>
+      </div>
+
+      {sides.map((side) => (
+        <div key={side.title} className={side.order}>
+          <h3 className={`text-xl sm:text-2xl font-extrabold ${side.title_}`}>{side.title}</h3>
+          <ul className="mt-5 space-y-4">
+            {side.items.map((item, n) => {
+              const Icon = side.icons[n];
+              return (
+                <li key={item} className={`group flex items-center ${side.row}`}>
+                  <span className={`relative z-10 shrink-0 w-14 h-14 grid place-items-center rounded-full text-white motion-safe:transition-transform group-hover:scale-110 ${side.dot}`}>
+                    <Icon className="w-6 h-6" aria-hidden="true" />
+                  </span>
+                  <span aria-hidden="true" className={`w-4 h-0.5 ${side.line}`} />
+                  <span className={`flex-1 rounded-2xl px-4 py-3 min-h-14 content-center font-semibold ${side.pill}`}>{item}</span>
+                  <span aria-hidden="true" className={`hidden lg:block w-8 h-0.5 ${side.line}`} />
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function WhyWyl() {
+  const [areaId, setAreaId] = useState(AREAS[0].id);
+  const area = AREAS.find((a) => a.id === areaId) ?? AREAS[0];
+  return (
     <section id="why" className={SECTION}>
       <div className={WRAP}>
-        <Reveal className="text-center max-w-3xl mx-auto">
+        <Reveal className="max-w-3xl">
           <h2 className={H2}>{WHY_WYL.title}</h2>
           <p className="mt-4 text-lg sm:text-xl text-[#171B4B]/75">{WHY_WYL.lead}</p>
         </Reveal>
 
-        <div className="grid gap-4 md:grid-cols-2 mt-10">
-          {sides.map(({ title, items, Icon, card, icon }, n) => (
-            <Reveal key={title} delay={n * 0.12}>
-              <div className={`h-full rounded-3xl p-6 sm:p-9 ${card}`}>
-                <h3 className="text-xl sm:text-2xl font-extrabold">{title}</h3>
-                <ul className="mt-5 space-y-3.5">
-                  {items.map((item) => (
-                    <li key={item} className="flex items-start gap-3 text-base sm:text-lg">
-                      <span className={`shrink-0 mt-0.5 w-6 h-6 grid place-items-center rounded-full text-white ${icon}`}>
-                        <Icon className="w-3.5 h-3.5" aria-hidden="true" />
-                      </span>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Reveal>
-          ))}
-        </div>
+        <PhoneSplit />
 
-        <Reveal className="mt-16 text-center">
-          <h3 className="text-2xl sm:text-3xl font-extrabold">What happens to your day?</h3>
-          <div role="group" aria-label="Choose a part of life" className="mt-5 flex flex-wrap justify-center gap-2">
+        <Reveal className="mt-16">
+          <h3 className={H2}>What happens to your day?</h3>
+          <div role="group" aria-label="Choose a part of life" className="mt-5 flex flex-wrap gap-2">
             {AREAS.map((a) => (
               <button key={a.id} type="button" aria-pressed={a.id === areaId} onClick={() => setAreaId(a.id)} className={CHIP}>
                 {a.label}
@@ -469,7 +489,7 @@ function ScrollOrLookUp({ onDownload }: { onDownload: () => void }) {
     // The background warms up when the visitor chooses to look up.
     <div ref={box} className={`motion-safe:transition-colors duration-700 ${lookingUp ? 'bg-[#F7F8FC]' : 'bg-[#EEF0F7]'} ${SECTION}`}>
       <div className={`${WRAP} grid gap-8 lg:grid-cols-12 lg:gap-12 lg:items-center`}>
-        <div aria-live="polite" className="lg:col-span-5 lg:min-h-[15rem] flex flex-col justify-end text-center lg:text-left">
+        <div aria-live="polite" className="lg:col-span-5 lg:min-h-[15rem] flex flex-col justify-end">
           <h2 key={scene.id} className="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight text-balance">
             {scene.headline.split(' ').map((word, n) => (
               <span key={n}>
@@ -509,7 +529,7 @@ function ScrollOrLookUp({ onDownload }: { onDownload: () => void }) {
           </div>
         </div>
 
-        <div className="lg:col-span-5 lg:col-start-1 flex flex-col items-center lg:items-start gap-5">
+        <div className="lg:col-span-5 lg:col-start-1 flex flex-col items-start gap-5">
           <div role="group" aria-label="What happens next?" className="inline-flex gap-1 rounded-full bg-white p-1.5 shadow-sm">
             {CHOICE.map((c, n) => (
               <button
@@ -543,7 +563,7 @@ export function HomePage({ onDownload }: { onDownload: () => void }) {
 
       <section id="stages" className={`bg-[#F7F8FC] ${SECTION}`}>
         <div className={WRAP}>
-          <Reveal className="text-center">
+          <Reveal>
             <h2 className={H2}>The 4 stages</h2>
             <p className="mt-3 text-lg text-[#171B4B]/70">Tap a stage to look closer.</p>
           </Reveal>
@@ -552,7 +572,7 @@ export function HomePage({ onDownload }: { onDownload: () => void }) {
       </section>
 
       <section id="real-life" className={`bg-[#171B4B] text-white ${SECTION}`}>
-        <div className={`${WRAP} text-center`}>
+        <div className={WRAP}>
           <Reveal>
             <h2 className={H2}>The same hours, spent differently</h2>
           </Reveal>

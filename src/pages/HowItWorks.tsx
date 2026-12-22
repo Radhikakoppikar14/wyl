@@ -190,8 +190,8 @@ const FEATURE_ITEMS: FeatureItem[] = [
 
 /** Section heading: title on the left, one line of support beside it. */
 const SectionHeader: React.FC<{ children: React.ReactNode; lead?: string }> = ({ children, lead }) => (
-  <Reveal className="flex flex-col lg:flex-row lg:items-baseline lg:justify-between gap-2 lg:gap-8">
-    <h2 className="text-3xl sm:text-4xl font-extrabold text-[#171B4B] tracking-tight leading-tight text-balance">
+  <Reveal className="flex flex-col gap-2">
+    <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#171B4B] leading-tight text-balance">
       {children}
     </h2>
     {lead && <p className="text-base text-[#171B4B]/65">{lead}</p>}
@@ -214,7 +214,7 @@ export function HowItWorks() {
 
   return (
     <div id="how-it-works">
-      <h1 className={`${CONTAINER} pt-8 text-4xl font-extrabold`}>How It Works</h1>
+      <h1 className={`${CONTAINER} pt-8 text-3xl sm:text-5xl font-extrabold tracking-tight`}>How It Works</h1>
           {/* 2. THE PROBLEM */}
           <section id="problem" className={`${SECTION_PAD} bg-white`}>
             <div className={`${CONTAINER} space-y-8`}>
@@ -508,7 +508,7 @@ export function HowItWorks() {
 
                 <Reveal delay={0.1} className="lg:col-span-7 space-y-5">
                   <div className="space-y-4">
-                    <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#171B4B] tracking-tight leading-[1.12] text-balance">
+                    <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#171B4B] leading-[1.12] text-balance">
                       Your data stays yours
                     </h2>
                     <p className="text-base sm:text-lg text-[#171B4B]/65 leading-relaxed max-w-xl text-pretty">

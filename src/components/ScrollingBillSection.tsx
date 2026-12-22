@@ -146,7 +146,7 @@ export const ScrollingBillSection: React.FC = () => {
           {/* Right: Story & Interactive Privacy Toggles */}
           <Reveal delay={0.1} className="lg:col-span-6 space-y-4">
             <div>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#171B4B] tracking-tight leading-[1.12] text-balance">
+              <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[#171B4B] leading-[1.12] text-balance">
                 Your Scrolling Bill
               </h2>
               <p className="text-base sm:text-lg text-[#171B4B]/65 mt-2 leading-relaxed text-pretty">
