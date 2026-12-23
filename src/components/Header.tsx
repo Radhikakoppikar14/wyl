@@ -90,14 +90,15 @@ export const Header: React.FC<HeaderProps> = ({ onOpenDownload }) => {
 
         {/* Zone 3: 1 primary CTA + mobile drawer toggle */}
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={onOpenDownload}
+          <a
+            href="https://play.google.com/store/apps/details?id=wyl.taarruni.whatyoulost"
+            target="_blank"
+            rel="noopener noreferrer"
             className="wyl-press inline-flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 text-[13px] sm:text-sm font-semibold text-white bg-[#6424D9] hover:bg-[#521CB8] rounded-full whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6424D9] focus-visible:ring-offset-2 cursor-pointer"
           >
             <Download className="w-4 h-4 shrink-0" />
             <span>Download<span className="hidden min-[400px]:inline"> App</span></span>
-          </button>
+          </a>
 
           <button
             type="button"
