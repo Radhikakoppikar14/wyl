@@ -5,7 +5,7 @@ import { Users } from 'lucide-react';
 // One request per page load, shared by every mount.
 let request: Promise<number> | null = null;
 const loadCount = () =>
-  (request ??= fetch('/visits.php', { cache: 'no-store', credentials: 'same-origin' })
+  (request ??= fetch('/api/visits', { cache: 'no-store', credentials: 'same-origin' })
     .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
     .then((data) => Number(data.count)));
 

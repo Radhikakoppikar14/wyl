@@ -1,38 +1,37 @@
-<?php
-// WYL visitor counter. The total is kept in visits-data.php next to this file.
-// Keep that file when you re-upload the site, or the count restarts at 1,000.
-header('Content-Type: application/json');
-header('Cache-Control: no-store');
+// Vercel visitor counter. The total is stored in Upstash Redis.
+const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const KEY = 'wyl:visitors';
 
-$file   = __DIR__ . '/visits-data.php';
-$guard  = "<?php exit; ?>\n";   // stops anyone reading the file in a browser
-$cookie = 'wyl_visitor';
-$agent  = $_SERVER['HTTP_USER_AGENT'] ?? '';
-$isNew  = !isset($_COOKIE[$cookie]) && !preg_match('/bot|crawl|spider|preview/i', $agent);
-
-$fp = @fopen($file, 'c+');
-if (!$fp || !flock($fp, LOCK_EX)) {
-    http_response_code(500);
-    exit(json_encode(['error' => 'Counter storage is not writable']));
+async function redis(...command) {
+  const res = await fetch(URL_, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${TOKEN}` },
+    body: JSON.stringify(command),
+  });
+  const data = await res.json();
+  if (!res.ok || data.error) throw new Error(data.error || res.status);
+  return data.result;
 }
 
-$saved = str_replace($guard, '', stream_get_contents($fp));
-// 999 so that the very first visitor sees 1,000.
-$count = ctype_digit(trim($saved)) ? (int) trim($saved) : 999;
+export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+  if (!URL_ || !TOKEN) return res.status(500).json({ error: 'Redis is not connected' });
 
-if ($isNew || $count < 1000) {
-    $count++;
-    rewind($fp);
-    ftruncate($fp, 0);
-    fwrite($fp, $guard . $count);
-    fflush($fp);
-    $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
-    setcookie($cookie, '1', [
-        'expires' => time() + 31536000, 'path' => '/',
-        'secure' => $https, 'httponly' => true, 'samesite' => 'Lax',
-    ]);
+  const seen = /(^|;\s*)wyl_visitor=/.test(req.headers.cookie || '');
+  const bot = /bot|crawl|spider|preview/i.test(req.headers['user-agent'] || '');
+
+  try {
+    // 999 so that the very first visitor sees 1,000. NX: only set once.
+    await redis('SET', KEY, 999, 'NX');
+    let count = Number(await redis('GET', KEY));
+    if ((!seen && !bot) || count < 1000) {
+      count = await redis('INCR', KEY);
+      res.setHeader('Set-Cookie', 'wyl_visitor=1; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax');
+    }
+    res.status(200).json({ count });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Counter unavailable' });
+  }
 }
-
-flock($fp, LOCK_UN);
-fclose($fp);
-echo json_encode(['count' => $count]);
