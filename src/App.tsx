@@ -5,7 +5,10 @@ import { WylLogo } from './components/WylLogo';
 import { InfoModals, ModalType } from './components/InfoModals';
 import { HomePage } from './pages/HomePage';
 import { HowItWorks } from './pages/HowItWorks';
+import { VisitorCounter } from './components/VisitorCounter';
 
+const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=wyl.taarruni.whatyoulost';
+const openPlayStore = () => window.open(PLAY_STORE_URL, '_blank', 'noopener,noreferrer');
 const CONTAINER = 'max-w-7xl mx-auto px-5 sm:px-8';
 /** Anchors that live on the How It Works view. */
 const HOW = ['how-it-works', 'calculator', 'saved-time', 'features', 'screens', 'privacy', 'steps', 'problem', 'scrolling-bill'];
@@ -41,9 +44,9 @@ export default function App() {
         >
           Skip to content
         </a>
-        <Header key={view} onOpenDownload={() => setActiveModal('download')} />
+        <Header key={view} onOpenDownload={openPlayStore} />
         <main id="main" tabIndex={-1} className="flex-1 overflow-x-clip focus:outline-none">
-          {view === 'home' ? <HomePage onDownload={() => setActiveModal('download')} /> : <HowItWorks />}
+          {view === 'home' ? <HomePage onDownload={openPlayStore} /> : <HowItWorks />}
         </main>
         {/* 12. FOOTER */}
         <footer className="bg-[#171B4B] text-white py-8 sm:py-10">
@@ -58,6 +61,7 @@ export default function App() {
                   {/* TODO: add verified contact email/phone supplied by client */}
                   A Taarruni product · Prepared by Codegres (OPC) Private Limited
                 </p>
+                <VisitorCounter />
               </div>
 
               <div className="md:col-span-3 space-y-4">
@@ -84,13 +88,14 @@ export default function App() {
                     </a>
                   </li>
                   <li>
-                    <button
-                      type="button"
-                      onClick={() => setActiveModal('download')}
-                      className="py-1.5 hover:text-white transition-colors cursor-pointer"
+                    <a
+                      href={PLAY_STORE_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-block py-1.5 hover:text-white transition-colors"
                     >
                       Download App
-                    </button>
+                    </a>
                   </li>
                 </ul>
               </div>
