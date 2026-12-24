@@ -2,12 +2,30 @@ import { useEffect, useRef, useState } from 'react';
 import { animate, useInView, useReducedMotion } from 'framer-motion';
 import { Users } from 'lucide-react';
 
+// The count lives on Vercel, so this works wherever the website is hosted.
+const API = 'https://wyl-self.vercel.app/api/visits';
+const SEEN = 'wyl_visitor';
+
 // One request per page load, shared by every mount.
 let request: Promise<number> | null = null;
 const loadCount = () =>
-  (request ??= fetch('/api/visits', { cache: 'no-store', credentials: 'same-origin' })
-    .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
-    .then((data) => Number(data.count)));
+  (request ??= (async () => {
+    let seen = false;
+    try {
+      seen = localStorage.getItem(SEEN) === '1';
+    } catch {
+      /* storage blocked */
+    }
+    const res = await fetch(seen ? API : `${API}?new=1`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(String(res.status));
+    const data = await res.json();
+    try {
+      localStorage.setItem(SEEN, '1');
+    } catch {
+      /* storage blocked */
+    }
+    return Number(data.count);
+  })());
 
 export function VisitorCounter() {
   const box = useRef<HTMLDivElement>(null);
@@ -17,11 +35,7 @@ export function VisitorCounter() {
   const [shown, setShown] = useState(0);
 
   useEffect(() => {
-    // On your own computer PHP isn't running, so preview the starting number there.
-    const preview = ['localhost', '127.0.0.1'].includes(window.location.hostname);
-    loadCount()
-      .then(setTotal)
-      .catch(() => setTotal(preview ? 1000 : null));
+    loadCount().then(setTotal).catch(() => setTotal(null));
   }, []);
 
   // Count up once the footer is on screen.
